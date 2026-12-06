@@ -78,6 +78,31 @@ three options fails, and a one-line takeaway. After eight rounds the player gets
 
 ![Case](docs/case.png)
 
+## Business case interviews
+
+Forty interview-style business cases for AI engineers, forward deployed engineers and AI
+consultants: 8 categories, 5 cases each. Every case is an original scenario with a company, a
+process, constraints (budget, timeline, data quality, regulation) and four plausible
+recommendations — one strongest, three containing a realistic mistake.
+
+| Category | What it tests |
+|---|---|
+| AI Adoption & ROI | whether the investment pays back |
+| Build vs Buy | owning versus renting capability |
+| Process Automation | what to automate and where to stop |
+| Customer Experience | quality, escalation and trust |
+| Sales & Marketing | conversion, margin and brand |
+| HR & Internal Operations | fairness, privacy and adoption |
+| AI Risk & Governance | approval, auditability, vendor terms |
+| Scaling & Change Management | pilot to production, resistance, cost at scale |
+
+After answering you get **Best answer** or **Not the strongest option**, the correct choice, the
+business reasoning, why each alternative is weaker, and three expressions to reuse. Option order
+is shuffled on every load; the stored answer positions are balanced 10/10/10/10 across A–D.
+
+![Business case](docs/business-case.png)
+![Business cases](docs/business.png)
+
 ## Case drills
 
 Eight short sets, three cases each (24 cases). One situation, four plausible decisions, one best
@@ -166,6 +191,8 @@ python app.py            # http://127.0.0.1:8097
 - `POST /api/skills/listening/<id>` with `{"answers": {"0": 1, ...}}` scores listening questions.
 - `POST /api/drills/check/<drill_id>` with `{"answers": {"case-id": 1, ...}}` returns a score, a
   debrief and why each wrong option fails.
+- `POST /api/business/check/<case_id>` with `{"answer": 2}` returns the verdict, the strongest
+  answer, the reasoning, why the other three fail, and the expressions.
 - `GET /healthz` — liveness, lesson, case and listening counts.
 
 ## Tests
@@ -176,8 +203,9 @@ python -m pytest tests -q
 
 Covers catalog rendering, every lesson, case, drill and skills page, 404s, lesson checks (including
 reading and argument items), game verdicts, the result page, listening scoring, drill verdicts, and
-the shape of every lesson (5 quiz, 5 cloze, 2 stretch), case (4 options, 3 distractors) and drill
-(3 cases, 4 options, 3 explanations).
+the shape of every lesson (5 quiz, 5 cloze, 2 stretch), case (4 options, 3 distractors), drill
+(3 cases, 4 options, 3 explanations) and business case (8 categories × 5, 4 options, balanced
+answer positions, 3 expressions, 5–7 sentence scenarios).
 
 ## Limitations
 
@@ -196,7 +224,7 @@ trade-off, сжатие до 100 слов, C2-блок на смену реги�
 почему остальные не подходят; Case drills — восемь наборов по три кейса (24 кейса) с разбором
 каждого варианта; и Skills lab: аудирование с закрытым до правильного ответа транскриптом, кейс
 на 15 минут с заблокированным таймером и запись речи с рубрикой. В уроках два счёта: objective
-(тесты, cloze, чтение) и production (самооценка письма и речи). Любое объяснение можно открыть по-русски кнопкой RU, а выделенное слово или фразу — перевести во всплывающем окне; термины берутся из словаря курса, остальное помечается как автоперевод. Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
+(тесты, cloze, чтение) и production (самооценка письма и речи). Отдельный раздел Business case interviews — 40 интервью-кейсов по 8 бизнес-доменам: сценарий, четыре реалистичных варианта, разбор лучшего и слабых, плюс выражения для интервью. Любое объяснение можно открыть по-русски кнопкой RU, а выделенное слово или фразу — перевести во всплывающем окне; термины берутся из словаря курса, остальное помечается как автоперевод. Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
 
 ## License
 

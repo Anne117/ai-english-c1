@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "support-deflection-roi",
+    "title": "The Support Deflection Promise",
+    "category": "AI Adoption & ROI",
+    "difficulty": "Intermediate",
+    "scenario": "A retail company receives 80,000 customer support requests a month. About 55% are repetitive questions about delivery status, refunds and product availability, and each ticket costs roughly €6 to handle. Management wants an AI assistant that cuts operating costs by 20% within six months. The budget is limited, the existing CRM cannot be replaced, and customers complain when automated systems misunderstand them. You are asked to recommend an implementation strategy.",
+    "question": "What should you recommend?",
+    "options": [
+      "Start with a pilot on high-volume, low-risk questions, integrate with the existing CRM, and route uncertain cases to human agents.",
+      "Deploy a fully autonomous assistant for all requests and reduce the support headcount immediately.",
+      "Replace the CRM platform first so that all customer data sits in one system before any AI is introduced.",
+      "Hire more support agents now and postpone automation until customer satisfaction improves."
+    ],
+    "answer": 0,
+    "explanation": "A bounded pilot tests deflection and quality on the safest traffic while preserving the CRM and human judgement for complex cases. It produces the evidence needed to justify scaling, without exposing refunds and disputes to an unproven system.",
+    "wrong": [
+      "Full autonomy removes the human fallback before accuracy on real requests is known, creating cost and reputational risk.",
+      "Replacing the CRM is a large, slow programme that does not address the automation question and exceeds the stated budget.",
+      "Hiring more agents solves today's volume but leaves the 20% cost target untouched."
+    ],
+    "expressions": [
+      {
+        "term": "deflection rate",
+        "meaning": "share of requests resolved without a human"
+      },
+      {
+        "term": "human escalation",
+        "meaning": "handing a case to a person when confidence is low"
+      },
+      {
+        "term": "operating cost per ticket",
+        "meaning": "the fully loaded cost of handling one request"
+      }
+    ]
+  },
+  {
+    "id": "forecast-accuracy-roi",
+    "title": "Forecasting Before the Season",
+    "category": "AI Adoption & ROI",
+    "difficulty": "Intermediate",
+    "scenario": "A grocery chain runs 120 stores and loses 8% of fresh stock to waste, while 6% of demand is lost to stockouts. Its current forecast accuracy is 62%. A vendor promises 85% accuracy and asks for €200,000 a year. The chain has eight weeks before the holiday season, no internal data science team, and one analyst who understands the demand data. Management wants a decision this month.",
+    "question": "What is the strongest next step?",
+    "options": [
+      "Sign the annual contract now so the system is live before the holiday season.",
+      "Run an eight-week pilot in 20 representative stores, comparing waste, stockouts and total cost against the current forecast.",
+      "Build an in-house forecasting model because demand data is strategically important.",
+      "Wait until after the season, when demand is more stable and easier to forecast."
+    ],
+    "answer": 1,
+    "explanation": "The decision hinges on whether the accuracy gain survives real store conditions and covers the licence cost. A representative pilot measures waste, stockouts and total cost, which are the numbers management actually cares about.",
+    "wrong": [
+      "An annual commitment converts an unproven claim into a fixed cost before any evidence exists.",
+      "An in-house model is not feasible in eight weeks without a data science team.",
+      "Waiting postpones the value and ignores that the season is exactly when forecast errors are most expensive."
+    ],
+    "expressions": [
+      {
+        "term": "stockout",
+        "meaning": "a situation where demand cannot be met from stock"
+      },
+      {
+        "term": "shrinkage and waste",
+        "meaning": "lost value from unsold or spoiled inventory"
+      },
+      {
+        "term": "payback period",
+        "meaning": "time needed for savings to cover the investment"
+      }
+    ]
+  },
+  {
+    "id": "claims-triage",
+    "title": "Triage in a Regulated Claims Desk",
+    "category": "AI Adoption & ROI",
+    "difficulty": "Advanced",
+    "scenario": "An insurer processes 40,000 claims a month. About 30% are simple, low-value claims that take an adjuster 25 minutes each; the rest require investigation. A model can rank claims by complexity with 85% accuracy on historical data. Regulators require an auditable reason for every decision, and the insurer has already had one complaint about an opaque automated rejection. Management wants to cut handling time by a third.",
+    "question": "Which recommendation is the strongest?",
+    "options": [
+      "Automatically approve all claims the model ranks as simple to realise the time saving immediately.",
+      "Replace the adjusters on simple claims with a rules engine and remove manual review entirely.",
+      "Use the model to prioritise and pre-fill simple claims, keep an adjuster's decision and reason on every case, and audit a sample monthly.",
+      "Wait for a model that reaches 95% accuracy before changing any process."
+    ],
+    "answer": 2,
+    "explanation": "Assistive triage captures most of the time saving while preserving a human decision and an auditable rationale. A sampled audit provides the evidence regulators and management need without gambling on automation.",
+    "wrong": [
+      "Automatic approval turns a ranking signal into a regulated decision with no human accountability.",
+      "Removing review repeats the opacity problem that already produced a complaint.",
+      "Waiting for 95% delays value indefinitely; the remaining errors are exactly why human review exists."
+    ],
+    "expressions": [
+      {
+        "term": "human-in-the-loop",
+        "meaning": "a person confirms or overrides the model's output"
+      },
+      {
+        "term": "audit trail",
+        "meaning": "a record of who decided what and why"
+      },
+      {
+        "term": "handling time",
+        "meaning": "time an employee spends processing one case"
+      }
+    ]
+  },
+  {
+    "id": "copilot-productivity",
+    "title": "The Copilot Business Case",
+    "category": "AI Adoption & ROI",
+    "difficulty": "Intermediate",
+    "scenario": "A software company employs 300 engineers. A coding assistant costs €1.2 million a year for the whole team. Vendor studies claim a 25% productivity gain, but the CTO is sceptical and wants a decision within one quarter. Two teams already use the tool informally and report mixed experiences: faster boilerplate, but more time reviewing generated code. The company's main constraint is delivery speed on a small number of critical products.",
+    "question": "What should you recommend?",
+    "options": [
+      "Roll out licences to all 300 engineers to capture the productivity gain as quickly as possible.",
+      "Reject the tool because vendor productivity claims are usually exaggerated.",
+      "Build an internal coding assistant to avoid the licence cost.",
+      "Run a controlled six-week pilot on two comparable teams, measuring cycle time, review effort and defect rate against a control group."
+    ],
+    "answer": 3,
+    "explanation": "The pilot turns a vendor claim into a measured effect on the metrics the CTO cares about — cycle time, review effort and defects — and gives a defensible basis for a company-wide decision.",
+    "wrong": [
+      "A full rollout commits €1.2 million before the mixed early experience is explained.",
+      "Rejecting on principle ignores the reported gains and costs nothing to test properly.",
+      "Building an internal assistant is a multi-quarter project and a larger bet than the licence."
+    ],
+    "expressions": [
+      {
+        "term": "cycle time",
+        "meaning": "time from starting work to delivering it"
+      },
+      {
+        "term": "defect rate",
+        "meaning": "share of changes that require a fix"
+      },
+      {
+        "term": "control group",
+        "meaning": "a comparable group that does not receive the change"
+      }
+    ]
+  },
+  {
+    "id": "churn-uplift",
+    "title": "The Churn Model That Looked Profitable",
+    "category": "AI Adoption & ROI",
+    "difficulty": "Advanced",
+    "scenario": "A subscription business has 1.2 million customers and 4% monthly churn. A model identifies the 10% most likely to leave, and the retention team plans to send them a €25 offer. Finance calculates that saving 20% of that group would pay for the campaign. A previous campaign targeted everyone and produced a small lift, mostly among customers who would have stayed anyway. The budget for this quarter is fixed.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Run a randomised holdout within the targeted group to measure incremental retention against the offer cost before scaling.",
+      "Send the offer to the top 10% because the model ranks them as the highest-risk customers.",
+      "Send the offer to all 1.2 million customers to avoid excluding anyone who might churn.",
+      "Replace the churn model with a simpler rule based on contract renewal dates."
+    ],
+    "answer": 0,
+    "explanation": "Risk ranking is not the same as uplift: many high-risk customers would leave anyway, and some would stay without an offer. A holdout measures incremental saves and the real cost per retained customer.",
+    "wrong": [
+      "Targeting by risk alone repeats the earlier mistake of measuring activity rather than incremental effect.",
+      "A universal offer multiplies cost and gives discounts to customers who did not need them.",
+      "A renewal-date rule discards the model's signal without evidence that it performs worse."
+    ],
+    "expressions": [
+      {
+        "term": "uplift",
+        "meaning": "the change caused by an intervention compared with no intervention"
+      },
+      {
+        "term": "holdout group",
+        "meaning": "a randomly selected group excluded from the campaign"
+      },
+      {
+        "term": "incremental retention",
+        "meaning": "additional customers retained because of the offer"
+      }
+    ]
+  },
+  {
+    "id": "invoice-build-buy",
+    "title": "Build or Buy the Invoice Desk",
+    "category": "Build vs Buy",
+    "difficulty": "Intermediate",
+    "scenario": "A logistics company processes supplier invoices manually. Employees spend 3,000 hours a month checking invoice details and matching them with purchase orders. A vendor offers a document-processing platform deployed in eight weeks for €120,000 a year. The internal team proposes a custom build: four months of development and €180,000 in initial costs. Both options are expected to automate around 70% of invoices. The company wants to launch quickly but avoid unnecessary long-term costs.",
+    "question": "What should you recommend?",
+    "options": [
+      "Build the custom solution immediately because owning the technology always provides better long-term value.",
+      "Run a time-limited pilot with the vendor on real invoices, measure accuracy and total processing cost, and compare the result with the custom-build estimate.",
+      "Buy the vendor platform without testing it because it offers the fastest deployment.",
+      "Postpone the project until the internal team has enough capacity to build the complete solution."
+    ],
+    "answer": 1,
+    "explanation": "A short pilot on real invoices tests the vendor's 70% claim and reveals the true cost of exceptions and integration. That evidence makes the build-versus-buy comparison concrete instead of theoretical.",
+    "wrong": [
+      "Owning the technology is not automatically cheaper once maintenance and iteration are counted.",
+      "Buying untested assumes the accuracy claim holds on this company's invoice formats.",
+      "Postponing delays the 3,000 hours of monthly effort without establishing that a custom build is necessary."
+    ],
+    "expressions": [
+      {
+        "term": "total cost of ownership",
+        "meaning": "all costs of a solution over its life, not just the purchase price"
+      },
+      {
+        "term": "time to value",
+        "meaning": "how quickly a solution starts producing benefits"
+      },
+      {
+        "term": "exception handling",
+        "meaning": "manual work needed when automation cannot complete a case"
+      }
+    ]
+  },
+  {
+    "id": "rag-data-residency",
+    "title": "The Knowledge Assistant and the Data Border",
+    "category": "Build vs Buy",
+    "difficulty": "Advanced",
+    "scenario": "A European manufacturer wants an internal assistant over 400,000 policy and engineering documents. A SaaS vendor offers a retrieval platform for €90,000 a year with a six-week deployment. The vendor stores embeddings in its own cloud region outside the EU. The company operates in a regulated sector and cannot send confidential engineering documents to an unapproved processor. An internal team could build a retrieval layer in five months using an approved cloud.",
+    "question": "What is the strongest next step?",
+    "options": [
+      "Sign with the vendor because encryption at rest satisfies the data-residency requirement.",
+      "Build the internal solution immediately because no external vendor can be trusted with documents.",
+      "Run a pilot on non-confidential documents while completing a data-protection review of the vendor's processing locations and contract terms.",
+      "Use the vendor for all documents but disable logging to reduce the exposure."
+    ],
+    "answer": 2,
+    "explanation": "The pilot tests retrieval quality on safe content while the legal and security review determines whether the vendor can process confidential documents at all. Both questions must be answered before a contract or a five-month build.",
+    "wrong": [
+      "Encryption at rest does not change where data is processed or who can access it.",
+      "Building immediately assumes the vendor is unusable before the review concludes and locks in five months of cost.",
+      "Disabling logging does not cure an unapproved cross-border transfer."
+    ],
+    "expressions": [
+      {
+        "term": "data residency",
+        "meaning": "the country or region where data is stored and processed"
+      },
+      {
+        "term": "data processing agreement",
+        "meaning": "a contract defining how a vendor may handle data"
+      },
+      {
+        "term": "confidentiality classification",
+        "meaning": "a label defining who may access a document"
+      }
+    ]
+  },
+  {
+    "id": "transcription-commodity",
+    "title": "Transcription at Contact-Centre Scale",
+    "category": "Build vs Buy",
+    "difficulty": "Intermediate",
+    "scenario": "A contact centre records 1.8 million hours of calls a year for quality assurance. Only 4% of calls are currently reviewed, sampled manually. A speech-to-text vendor charges €0.02 per minute and claims 92% word accuracy; the internal ML team estimates nine months to build a comparable model. The centre operates in three countries with strong regional accents, and quality reviewers need searchable transcripts rather than perfect text.",
+    "question": "What should you recommend?",
+    "options": [
+      "Build the model internally because call data is sensitive and should never leave the company.",
+      "Buy the vendor service immediately for all 1.8 million hours.",
+      "Continue manual sampling until speech recognition becomes a commodity.",
+      "Pilot the vendor on recorded calls from all three countries, measure word accuracy and reviewer search success, then negotiate volume pricing."
+    ],
+    "answer": 3,
+    "explanation": "Accuracy on regional accents is the decisive unknown, and reviewer search success matters more than raw word accuracy. A multi-country pilot resolves both before committing to volume.",
+    "wrong": [
+      "Building for nine months delays value for a capability the team does not need as a differentiator.",
+      "Buying all volume upfront pays for unverified accuracy across accents.",
+      "Waiting leaves 96% of calls unreviewed with no attempt to test available options."
+    ],
+    "expressions": [
+      {
+        "term": "word error rate",
+        "meaning": "share of words transcribed incorrectly"
+      },
+      {
+        "term": "volume pricing",
+        "meaning": "lower unit price in exchange for committed usage"
+      },
+      {
+        "term": "quality assurance sampling",
+        "meaning": "reviewing a subset of work to estimate overall quality"
+      }
+    ]
+  },
+  {
+    "id": "fraud-hybrid",
+    "title": "Fraud Detection: Model or Moat?",
+    "category": "Build vs Buy",
+    "difficulty": "Advanced",
+    "scenario": "A payments company loses €4 million a year to fraud. A vendor offers a fraud-scoring API with a claimed 15% reduction in losses for €300,000 a year. The model is a black box, which conflicts with the company's regulatory obligation to explain declined transactions. The internal team has transaction data and risk analysts but no production ML experience. Fraud patterns are specific to the company's merchant base.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Run a three-month evaluation of the vendor score alongside the current rules, measure loss reduction and explainability, then decide whether to combine, build or replace.",
+      "Buy the vendor API and use it as the only fraud decision engine.",
+      "Build an in-house model from scratch before evaluating the vendor.",
+      "Keep the current rules because fraud models are too difficult to explain."
+    ],
+    "answer": 0,
+    "explanation": "The evaluation measures both loss reduction and the explainability the regulator requires. A hybrid of vendor signal and internal rules is often the outcome, but the evidence should decide, not the vendor's claim.",
+    "wrong": [
+      "A black-box sole decision engine conflicts with the obligation to explain declines.",
+      "Building first spends months before knowing whether the vendor adds value.",
+      "Keeping the rules preserves explainability but forfeits a potential 15% loss reduction."
+    ],
+    "expressions": [
+      {
+        "term": "black-box model",
+        "meaning": "a model whose reasoning cannot be inspected"
+      },
+      {
+        "term": "adverse action explanation",
+        "meaning": "the reason given for declining a transaction or application"
+      },
+      {
+        "term": "loss reduction",
+        "meaning": "the fall in fraud losses attributable to a control"
+      }
+    ]
+  },
+  {
+    "id": "internal-llm-platform",
+    "title": "The Internal AI Platform Temptation",
+    "category": "Build vs Buy",
+    "difficulty": "Advanced",
+    "scenario": "An enterprise has four AI use cases: document search, meeting summaries, a support assistant and contract review. The platform team proposes building an internal LLM platform with model hosting, evaluation and guardrails, estimating six months and four engineers. A managed API would cover the same use cases in weeks, but the security team worries about data leaving the environment. The company expects the number of use cases to grow to twenty within two years. The security team has approved one cloud provider, and procuring a new vendor takes about three months.",
+    "question": "What should you recommend?",
+    "options": [
+      "Build the full platform now to avoid vendor lock-in and satisfy security from day one.",
+      "Start with a thin orchestration layer over an approved managed API for two use cases, and build platform components only when reuse across many teams is proven.",
+      "Let each business unit choose its own vendor and tools independently.",
+      "Delay all four use cases until the platform team finishes the internal build."
+    ],
+    "answer": 1,
+    "explanation": "A thin layer delivers value quickly and keeps the option to internalise components as demand grows. Building the full platform first bets four engineers for six months on assumptions about reuse that are not yet tested.",
+    "wrong": [
+      "A full platform before use cases exist front-loads cost and slows delivery.",
+      "Independent vendor choices create fragmentation, duplicate security reviews and no shared evaluation.",
+      "Delaying all use cases makes the platform an end in itself rather than a means to deliver value."
+    ],
+    "expressions": [
+      {
+        "term": "vendor lock-in",
+        "meaning": "dependence that makes switching providers costly"
+      },
+      {
+        "term": "thin orchestration layer",
+        "meaning": "lightweight glue code rather than a full platform"
+      },
+      {
+        "term": "reuse across teams",
+        "meaning": "shared components serving multiple use cases"
+      }
+    ]
+  },
+  {
+    "id": "onboarding-documents",
+    "title": "The Onboarding Paper Chase",
+    "category": "Process Automation",
+    "difficulty": "Intermediate",
+    "scenario": "A company hires 600 people a year across five countries. HR spends most of its time chasing signed contracts, tax forms and right-to-work documents; 60% of new hires submit at least one document late, and start dates slip by an average of four days. The HR team has no engineering support and a modest budget. Leadership wants a faster onboarding process without adding headcount. Recruiters currently track document status in a shared spreadsheet that is updated by hand.",
+    "question": "What should you recommend?",
+    "options": [
+      "Build a custom onboarding platform with document generation and e-signature.",
+      "Introduce a chatbot that answers new-hire questions about onboarding.",
+      "Automate reminders and document status tracking on top of the existing HR system, and add AI extraction only for the document types that cause the most delays.",
+      "Ask hiring managers to collect documents manually before the start date."
+    ],
+    "answer": 2,
+    "explanation": "The bottleneck is chasing and status visibility, not document understanding. Automating reminders and tracking addresses the delay directly, and extraction can be added where the evidence shows it helps.",
+    "wrong": [
+      "A custom platform is a large build for a process that may only need better reminders and tracking.",
+      "A question-answering chatbot does not collect missing documents or unblock start dates.",
+      "Pushing the work to managers moves the delay rather than removing it."
+    ],
+    "expressions": [
+      {
+        "term": "time to productivity",
+        "meaning": "how long a new hire takes to become fully effective"
+      },
+      {
+        "term": "right-to-work check",
+        "meaning": "verification that an employee may legally work"
+      },
+      {
+        "term": "status visibility",
+        "meaning": "knowing where each case stands without asking"
+      }
+    ]
+  },
+  {
+    "id": "expense-audit",
+    "title": "Auditing 12,000 Expenses a Month",
+    "category": "Process Automation",
+    "difficulty": "Intermediate",
+    "scenario": "A professional services firm processes 12,000 expense reports a month. Auditors review a 10% sample and find errors in 7% of reports, mostly missing receipts and duplicate claims. The finance team wants to review more without hiring. A vendor offers an AI extraction and anomaly-detection tool that flags suspicious reports for human review, priced per document. The firm operates in several jurisdictions with different tax rules.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Use the tool to auto-approve reports it considers low-risk and eliminate manual review.",
+      "Reject the tool because tax rules differ across jurisdictions.",
+      "Increase the audit sample from 10% to 30% and hire two more auditors.",
+      "Pilot the tool on three months of historical reports, measure flagged-error precision and recall, and route flagged reports to auditors with jurisdiction rules kept in the rules engine."
+    ],
+    "answer": 3,
+    "explanation": "Historical reports give a labelled test set for precision and recall. Keeping jurisdiction rules deterministic and humans in the approval step preserves compliance while the tool improves targeting.",
+    "wrong": [
+      "Auto-approval removes the control that catches exactly the errors the tool may miss.",
+      "Jurisdiction complexity is a reason to keep rules explicit, not to reject extraction and anomaly detection.",
+      "More sampling and headcount adds cost without improving where auditors look."
+    ],
+    "expressions": [
+      {
+        "term": "false positive",
+        "meaning": "a flagged case that turns out to be acceptable"
+      },
+      {
+        "term": "precision and recall",
+        "meaning": "how many flags are correct and how many errors are caught"
+      },
+      {
+        "term": "sampling rate",
+        "meaning": "share of cases selected for review"
+      }
+    ]
+  },
+  {
+    "id": "contract-review",
+    "title": "Contracts Before the Deadline",
+    "category": "Process Automation",
+    "difficulty": "Advanced",
+    "scenario": "A legal team reviews 400 commercial contracts a month with six lawyers. Average turnaround is three days, and sales complains that deals stall. Most contracts follow one of five templates, but 15% contain non-standard clauses that need legal judgement. A vendor offers clause extraction and risk flagging with a claimed 90% accuracy. The general counsel is accountable for every signature and refuses to approve output she has not reviewed.",
+    "question": "What should you recommend?",
+    "options": [
+      "Use the tool to extract clauses and flag deviations, with lawyers reviewing every contract and a sample audit of the tool's flags.",
+      "Let the tool approve standard contracts automatically and reserve lawyers for non-standard ones.",
+      "Reject automation because legal judgement cannot be delegated to a model.",
+      "Outsource all contract review to an external legal process provider."
+    ],
+    "answer": 0,
+    "explanation": "Extraction and flagging reduce reading time while the lawyer remains the decision-maker, which matches the general counsel's accountability. A flag audit keeps the tool honest and builds the evidence for expanding its role later.",
+    "wrong": [
+      "Automatic approval contradicts the accountability requirement and puts non-standard clauses at risk.",
+      "Rejecting automation leaves the three-day turnaround and sales pressure unaddressed.",
+      "Outsourcing changes who reviews but not the underlying throughput problem or cost."
+    ],
+    "expressions": [
+      {
+        "term": "non-standard clause",
+        "meaning": "contract language that deviates from the approved template"
+      },
+      {
+        "term": "turnaround time",
+        "meaning": "time from receiving a request to completing it"
+      },
+      {
+        "term": "accountable signatory",
+        "meaning": "the person legally responsible for approving a contract"
+      }
+    ]
+  },
+  {
+    "id": "ticket-routing",
+    "title": "Routing 30,000 Tickets",
+    "category": "Process Automation",
+    "difficulty": "Intermediate",
+    "scenario": "An IT service desk receives 30,000 tickets a month across 14 queues. Manual routing sends 22% to the wrong team, adding an average of nine hours before the right person picks them up. A classifier trained on two years of tickets reaches 88% top-1 accuracy in testing. Some queues handle security incidents where misrouting is costly. The service desk has a target of four hours to first response.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Route all tickets automatically with the classifier to remove manual triage.",
+      "Deploy the classifier with a confidence threshold, send low-confidence and security-related tickets to human triage, and monitor misroute rate by queue.",
+      "Keep manual routing and add more triage staff.",
+      "Route only security tickets manually and automate everything else regardless of confidence."
+    ],
+    "answer": 1,
+    "explanation": "A confidence threshold keeps the classifier's gains where it is reliable and preserves human judgement for ambiguous and high-cost cases. Per-queue monitoring catches the failures that aggregate accuracy hides.",
+    "wrong": [
+      "Full automation exposes security incidents to the 12% error rate.",
+      "More staff reduces delay but does not fix the routing accuracy that causes it.",
+      "Exempting only security ignores the many non-security tickets the classifier is unsure about."
+    ],
+    "expressions": [
+      {
+        "term": "top-1 accuracy",
+        "meaning": "share of cases where the first predicted category is correct"
+      },
+      {
+        "term": "confidence threshold",
+        "meaning": "the score below which a prediction is sent to a human"
+      },
+      {
+        "term": "misroute rate",
+        "meaning": "share of tickets assigned to the wrong queue"
+      }
+    ]
+  },
+  {
+    "id": "visual-inspection",
+    "title": "The Defect the Cameras Miss",
+    "category": "Process Automation",
+    "difficulty": "Advanced",
+    "scenario": "A factory produces 40,000 units a day and inspects them visually. Human inspectors catch 85% of defects; a camera-based model catches 92% in offline tests, but the rare defect class appears only 0.3% of the time. A missed defect that reaches a customer costs an average of €400 in returns and reputation. The plant manager wants to reduce inspection headcount and is ready to run a pilot on one line.",
+    "question": "What should you recommend?",
+    "options": [
+      "Replace human inspectors on the pilot line with the model to measure the real headcount saving.",
+      "Delay the project until the model reaches 99% accuracy on every defect class.",
+      "Run the pilot with the model flagging candidates and inspectors making the final call, measuring escape rate, false alarms and cost per unit.",
+      "Use the model only for the common defect classes and keep humans for the rest without measuring the result."
+    ],
+    "answer": 2,
+    "explanation": "The pilot must measure the outcome that matters — defects escaping to customers — alongside false alarms that cost inspector time. Keeping the human as decision-maker contains the risk of the rare class while producing evidence for the next step.",
+    "wrong": [
+      "Removing inspectors before measuring escape rate exposes customers to the model's blind spots.",
+      "Waiting for 99% on a 0.3% class may never happen and ignores the value of assisted inspection.",
+      "Splitting by defect class without measurement repeats the guesswork the pilot is meant to replace."
+    ],
+    "expressions": [
+      {
+        "term": "escape rate",
+        "meaning": "share of defects that reach the customer"
+      },
+      {
+        "term": "false alarm rate",
+        "meaning": "share of flagged units that are actually acceptable"
+      },
+      {
+        "term": "cost per unit inspected",
+        "meaning": "inspection cost divided by units produced"
+      }
+    ]
+  },
+  {
+    "id": "multilingual-support",
+    "title": "Support in Three Languages",
+    "category": "Customer Experience",
+    "difficulty": "Intermediate",
+    "scenario": "An online retailer serves customers in Germany, France and Poland. Support is available in German and English only; French and Polish customers wait longer and give lower satisfaction scores. Volume is 25,000 conversations a month, and 70% are routine questions about orders and returns. The company wants to improve satisfaction without opening three new support centres. The knowledge base is maintained in German and translated ad hoc by agents when needed.",
+    "question": "What is the strongest next step?",
+    "options": [
+      "Launch an AI assistant in all three languages for every request type at once.",
+      "Hire French- and Polish-speaking agents for all shifts.",
+      "Use machine translation on agent replies and keep the current workflow.",
+      "Pilot an assistant for routine order and return questions in French and Polish, with escalation to existing agents and language-specific quality review."
+    ],
+    "answer": 3,
+    "explanation": "Routine questions are the safest place to start and the pilot directly targets the two underserved languages. Escalation and language-specific review control quality while the company learns what customers accept.",
+    "wrong": [
+      "Launching everywhere at once exposes complaints and disputes in languages the team cannot yet evaluate.",
+      "Hiring solves coverage but is the expensive option the company explicitly wants to avoid.",
+      "Translating replies leaves customers waiting in the same queue and adds translation errors to the conversation."
+    ],
+    "expressions": [
+      {
+        "term": "customer satisfaction score",
+        "meaning": "a survey-based measure of how satisfied customers are"
+      },
+      {
+        "term": "language coverage",
+        "meaning": "which languages a support operation can handle"
+      },
+      {
+        "term": "routine inquiry",
+        "meaning": "a common, low-complexity request"
+      }
+    ]
+  },
+  {
+    "id": "personalisation-consent",
+    "title": "Personalisation Without the Data",
+    "category": "Customer Experience",
+    "difficulty": "Advanced",
+    "scenario": "An e-commerce site converts 2.1% of visitors. A recommendation model could personalise the homepage and is expected to raise conversion by 8–12% based on offline tests. Only 35% of users have consented to behavioural tracking, and the privacy team requires that non-consenting users see a generic experience. The site has 4 million monthly visits and a small engineering team.",
+    "question": "What should you recommend?",
+    "options": [
+      "Deploy to consenting users only, run an A/B test against the generic experience, and report lift separately for the consented segment.",
+      "Deploy personalised recommendations to all users to maximise the conversion gain.",
+      "Abandon personalisation because two-thirds of traffic cannot be addressed.",
+      "Buy a third-party recommendation widget and let it handle consent."
+    ],
+    "answer": 0,
+    "explanation": "The consented segment is large enough to test and improve, and an A/B test establishes the real lift rather than the offline estimate. Reporting the segment separately keeps expectations honest about total impact.",
+    "wrong": [
+      "Personalising non-consenting users violates the privacy requirement and creates regulatory risk.",
+      "Abandoning the project ignores a 1.4 million-visitor segment where the gain can be measured.",
+      "A third-party widget does not transfer the company's consent obligations."
+    ],
+    "expressions": [
+      {
+        "term": "consented traffic",
+        "meaning": "users who have agreed to behavioural tracking"
+      },
+      {
+        "term": "A/B test",
+        "meaning": "a controlled comparison of two variants"
+      },
+      {
+        "term": "conversion lift",
+        "meaning": "the relative increase in the share of visitors who buy"
+      }
+    ]
+  },
+  {
+    "id": "returns-damage",
+    "title": "The Returns Desk and the Photo",
+    "category": "Customer Experience",
+    "difficulty": "Intermediate",
+    "scenario": "A furniture retailer handles 9,000 returns a month. Customers upload photos of damaged items, and staff assess them manually, taking an average of six minutes per case. About 12% of claims are disputed, and fraudulent claims cost an estimated €700,000 a year. The retailer wants faster refunds for genuine customers without increasing fraud losses. Customer satisfaction is highest when refunds are processed within 48 hours.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Automatically approve all claims under €100 to speed up refunds.",
+      "Use image analysis to pre-assess damage and flag inconsistent claims, with automatic approval for clear low-value cases and human review for the rest.",
+      "Require customers to return every damaged item for physical inspection.",
+      "Outsource the entire returns desk to a third party paid per claim."
+    ],
+    "answer": 1,
+    "explanation": "Image pre-assessment speeds the clear cases and concentrates human attention on the ambiguous and suspicious ones. A value threshold limits exposure while preserving a good experience for the majority.",
+    "wrong": [
+      "Blanket auto-approval raises fraud losses and removes the check that identifies abuse.",
+      "Physical returns add cost and delay for customers with genuine low-value claims.",
+      "Per-claim outsourcing creates an incentive to process claims quickly rather than accurately."
+    ],
+    "expressions": [
+      {
+        "term": "claims leakage",
+        "meaning": "money lost to invalid or overstated claims"
+      },
+      {
+        "term": "straight-through processing",
+        "meaning": "handling a case without manual intervention"
+      },
+      {
+        "term": "dispute rate",
+        "meaning": "share of cases the customer challenges"
+      }
+    ]
+  },
+  {
+    "id": "voice-booking",
+    "title": "The Voice Assistant That Interrupts",
+    "category": "Customer Experience",
+    "difficulty": "Advanced",
+    "scenario": "A dental group receives 4,000 calls a week. About 45% are simple bookings, changes or opening-hours questions; the rest involve insurance and clinical questions. The group wants a voice assistant to handle the simple calls. Callers are often older and speak with strong regional accents, and a failed call means a lost appointment. The practice management system has a booking API but no test environment.",
+    "question": "What is the strongest next step?",
+    "options": [
+      "Deploy the voice assistant for all calls and route only failures to reception.",
+      "Use a web form instead of voice to avoid accent problems.",
+      "Pilot the assistant on after-hours calls for bookings and hours, with a clear route to a human and a measured booking completion rate.",
+      "Wait until speech recognition handles every regional accent perfectly."
+    ],
+    "answer": 2,
+    "explanation": "After-hours calls are lower-risk, measurable and currently underserved. A clear escalation path and a completion-rate metric test the assistant where a failure costs least.",
+    "wrong": [
+      "Handling insurance and clinical calls multiplies the consequences of a misunderstanding.",
+      "Replacing voice with a form shifts the burden to callers who chose to phone.",
+      "Perfect accent coverage is not a realistic gate and delays a test that can be bounded."
+    ],
+    "expressions": [
+      {
+        "term": "containment rate",
+        "meaning": "share of calls handled without transfer to a person"
+      },
+      {
+        "term": "call completion",
+        "meaning": "the caller achieves the purpose of the call"
+      },
+      {
+        "term": "escalation path",
+        "meaning": "the defined route from automation to a human"
+      }
+    ]
+  },
+  {
+    "id": "delay-notifications",
+    "title": "Telling Passengers Before They Ask",
+    "category": "Customer Experience",
+    "difficulty": "Intermediate",
+    "scenario": "An airline delays 8% of flights. Most passengers learn about a delay at the airport or from social media, and complaint volume spikes after every disruption. The airline can predict delays four hours ahead with 80% precision using operational data. Sending a notification costs €0.04 per message. A wrong warning annoys customers and creates support calls; a missed warning produces the complaints the airline wants to avoid.",
+    "question": "What should you recommend?",
+    "options": [
+      "Send notifications for every predicted delay as early as possible.",
+      "Wait until prediction precision reaches 95% before notifying anyone.",
+      "Announce delays only at the gate, as today, but improve the wording.",
+      "Pilot notifications on a subset of routes with a precision threshold, measure complaint volume and false-alarm cost, then tune the threshold."
+    ],
+    "answer": 3,
+    "explanation": "The pilot measures both sides of the trade-off — complaints avoided versus false alarms — and sets the threshold from evidence rather than from an arbitrary precision target.",
+    "wrong": [
+      "Notifying on every prediction spends money and credibility on false alarms.",
+      "Waiting for 95% forfeits the benefit during the period when the model is already useful.",
+      "Gate announcements arrive too late to change passenger behaviour."
+    ],
+    "expressions": [
+      {
+        "term": "false alarm cost",
+        "meaning": "the expense and irritation caused by an incorrect warning"
+      },
+      {
+        "term": "precision threshold",
+        "meaning": "the confidence level required before acting"
+      },
+      {
+        "term": "proactive notification",
+        "meaning": "contacting a customer before they complain"
+      }
+    ]
+  },
+  {
+    "id": "lead-scoring",
+    "title": "Scoring Leads the Sales Team Trusts",
+    "category": "Sales & Marketing",
+    "difficulty": "Intermediate",
+    "scenario": "A B2B software company generates 8,000 leads a month. Its 40 sales representatives work every lead in order of arrival and close about 6%. A model trained on two years of CRM data ranks leads by conversion probability with strong offline performance. Representatives are sceptical and say the model ignores relationships built at trade shows. Management wants a 15% improvement in sales productivity this quarter.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Pilot the ranking with one sales team, keep the existing process as a control, and measure conversion and time-to-first-contact by lead source.",
+      "Replace the call list with the model ranking and require representatives to work it top to bottom.",
+      "Use the model only to score leads from trade shows, where representatives are least confident.",
+      "Wait for a full quarter of new CRM data before using any ranking."
+    ],
+    "answer": 0,
+    "explanation": "A single-team pilot with a control group tests whether ranking improves conversion without disrupting the whole sales floor, and segmenting by source shows where the model's signal is weak.",
+    "wrong": [
+      "Mandating the ranking overrides the representatives' local knowledge before the model has earned trust.",
+      "Restricting to trade shows ignores the larger volume where the model may help most.",
+      "Waiting delays a low-risk test that could be running now."
+    ],
+    "expressions": [
+      {
+        "term": "lead conversion rate",
+        "meaning": "share of leads that become customers"
+      },
+      {
+        "term": "time to first contact",
+        "meaning": "how quickly a representative reaches a new lead"
+      },
+      {
+        "term": "pipeline coverage",
+        "meaning": "the amount of open opportunity relative to the target"
+      }
+    ]
+  },
+  {
+    "id": "content-at-scale",
+    "title": "Three Hundred Articles a Month",
+    "category": "Sales & Marketing",
+    "difficulty": "Intermediate",
+    "scenario": "A travel marketplace publishes 300 SEO articles a month through freelancers, costing €90,000 monthly. Organic traffic has plateaued, and the content team believes volume is the constraint. Legal is worried about inaccurate visa and pricing claims, and the brand team refuses to publish unedited machine text. The company wants to cut content cost by 30% without losing traffic. Organic traffic currently accounts for 40% of new customer acquisition.",
+    "question": "What should you recommend?",
+    "options": [
+      "Generate all 300 articles with a model and publish them after a spell-check.",
+      "Pilot model-assisted drafting on one content category, with fact-checking against approved sources and human editing, measuring traffic and cost per published article.",
+      "Reduce output to 100 articles and keep the freelancers for the rest.",
+      "Stop publishing articles and move the budget to paid search."
+    ],
+    "answer": 1,
+    "explanation": "A category pilot tests whether assisted drafting preserves quality and traffic while reducing cost per article. Fact-checking against approved sources addresses the legal risk that blocks unedited output.",
+    "wrong": [
+      "Unedited publication conflicts with the brand and legal constraints and risks inaccurate claims.",
+      "Cutting volume assumes traffic is linear in output, which the plateau already contradicts.",
+      "Abandoning organic content trades a measurable channel for a more expensive one."
+    ],
+    "expressions": [
+      {
+        "term": "cost per published article",
+        "meaning": "total content cost divided by articles shipped"
+      },
+      {
+        "term": "organic traffic",
+        "meaning": "visitors from unpaid search results"
+      },
+      {
+        "term": "fact-checking against sources",
+        "meaning": "verifying claims with approved references"
+      }
+    ]
+  },
+  {
+    "id": "discount-timing",
+    "title": "The Discount That Eats the Margin",
+    "category": "Sales & Marketing",
+    "difficulty": "Advanced",
+    "scenario": "An online furniture store offers a 15% discount to shoppers who abandon their cart. Conversion recovers for some customers, but margin falls from 38% to 26% on discounted orders. Analytics estimates that half of the customers who accept the offer would have bought at full price within three days. The store wants to increase revenue without training customers to wait for discounts. The customer base is price-sensitive, and repeat purchase within 90 days is a key metric.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Send the discount to every abandoned cart to maximise recovery.",
+      "Stop all discounts immediately and rely on full-price conversion.",
+      "Test the offer against a no-discount control, and target it only at segments where the incremental margin is positive.",
+      "Increase the discount to 20% to improve conversion further."
+    ],
+    "answer": 2,
+    "explanation": "The control group separates genuine incremental sales from discounts given to customers who would have bought anyway. Segment-level margin shows where the offer pays and where it merely transfers margin.",
+    "wrong": [
+      "Blanket discounts pay the margin cost on customers who did not need an incentive.",
+      "Removing discounts entirely may forfeit incremental sales that the test would identify.",
+      "A deeper discount worsens the margin problem without evidence that it wins more incremental buyers."
+    ],
+    "expressions": [
+      {
+        "term": "incremental margin",
+        "meaning": "extra profit caused by the offer, net of discounts"
+      },
+      {
+        "term": "cannibalisation",
+        "meaning": "discounted sales that replace full-price ones"
+      },
+      {
+        "term": "discount dependency",
+        "meaning": "customers waiting for promotions before buying"
+      }
+    ]
+  },
+  {
+    "id": "creative-variants",
+    "title": "Two Hundred Ads and a Budget Cap",
+    "category": "Sales & Marketing",
+    "difficulty": "Intermediate",
+    "scenario": "A direct-to-consumer brand runs 200 ad variants a month across three platforms. Creative production is the bottleneck, and cost per acquisition varies by 40% between variants. A model can generate on-brand copy and image variants quickly. Brand guidelines forbid certain claims, and the marketing team has a fixed monthly media budget it cannot exceed. The brand team reviews every asset before launch, and a typical review takes two days.",
+    "question": "What should you recommend?",
+    "options": [
+      "Generate 2,000 variants and let the platforms optimise spend across all of them.",
+      "Replace the creative team with the model to reduce production cost.",
+      "Keep the current process because automated creative dilutes the brand.",
+      "Generate variants for one campaign, review them against brand rules, and run a budget-capped test measuring CPA against the current creative."
+    ],
+    "answer": 3,
+    "explanation": "A capped test on one campaign measures CPA without risking the whole budget, and human review enforces the brand rules that the model cannot be trusted to follow alone.",
+    "wrong": [
+      "Thousands of variants spread the fixed budget too thin to learn anything reliable.",
+      "Replacing the team removes the judgement needed for brand and claims compliance.",
+      "Rejecting automation without a test leaves the production bottleneck in place."
+    ],
+    "expressions": [
+      {
+        "term": "cost per acquisition",
+        "meaning": "media spend divided by new customers acquired"
+      },
+      {
+        "term": "brand guidelines",
+        "meaning": "rules about how the brand may be represented"
+      },
+      {
+        "term": "budget cap",
+        "meaning": "a hard limit on spend for a test or campaign"
+      }
+    ]
+  },
+  {
+    "id": "sales-coaching",
+    "title": "Coaching from Ten Thousand Calls",
+    "category": "Sales & Marketing",
+    "difficulty": "Advanced",
+    "scenario": "A telecom company records 10,000 sales calls a month. Managers review about 2% of them, usually the calls of new representatives. A speech analytics tool can transcribe calls and score behaviours such as discovery questions and objection handling. Representatives are concerned about surveillance, and works councils in two countries must approve monitoring. The company wants better coaching without increasing manager headcount.",
+    "question": "What is the strongest next step?",
+    "options": [
+      "Pilot with a volunteer team, score a sample of calls, and use the results for coaching conversations rather than evaluation, with works council involvement from the start.",
+      "Deploy call scoring to all representatives and use it in performance reviews.",
+      "Abandon the project because monitoring requires consent in every country.",
+      "Use the tool only to identify low performers and manage them out."
+    ],
+    "answer": 0,
+    "explanation": "Voluntary participation and a coaching purpose reduce resistance and legal risk while testing whether the scores are useful. Involving the works council early is a prerequisite, not an afterthought.",
+    "wrong": [
+      "Company-wide scoring tied to reviews turns a coaching tool into surveillance before trust exists.",
+      "Abandoning ignores that consent-based, coaching-focused use may be acceptable.",
+      "Using the tool to manage people out guarantees resistance and undermines the data's credibility."
+    ],
+    "expressions": [
+      {
+        "term": "works council",
+        "meaning": "an employee body consulted on workplace changes"
+      },
+      {
+        "term": "call scoring",
+        "meaning": "rating specific behaviours in a sales conversation"
+      },
+      {
+        "term": "coaching conversation",
+        "meaning": "a feedback discussion focused on development"
+      }
+    ]
+  },
+  {
+    "id": "resume-screening",
+    "title": "Five Thousand Applications",
+    "category": "HR & Internal Operations",
+    "difficulty": "Advanced",
+    "scenario": "A company receives 5,000 applications a month for 60 open roles. Twelve recruiters spend most of their time screening, and time-to-hire is 48 days. A vendor offers a matching model that ranks candidates against job descriptions with 88% agreement with recruiter decisions on historical data. The company operates in a jurisdiction that requires human review of automated hiring decisions and has committed publicly to diverse hiring. Recruiters currently screen roughly 400 applications for each open role.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Use the model to reject the bottom 70% of applicants automatically.",
+      "Use the model to rank and highlight relevant experience, keep recruiters making every decision, and audit outcomes by demographic group before and after rollout.",
+      "Remove names and photos from applications and continue manual screening.",
+      "Buy the vendor's full hiring suite to replace the applicant tracking system."
+    ],
+    "answer": 1,
+    "explanation": "Assistive ranking preserves human decision-making, which the jurisdiction requires, while the demographic audit tests whether the model reproduces historical bias before it affects outcomes at scale.",
+    "wrong": [
+      "Automatic rejection is an automated hiring decision and may encode historical bias at scale.",
+      "Blind screening helps but does not address the 48-day time-to-hire or the screening load.",
+      "Replacing the applicant tracking system is a much larger change than the problem requires."
+    ],
+    "expressions": [
+      {
+        "term": "time to hire",
+        "meaning": "days from application to accepted offer"
+      },
+      {
+        "term": "adverse impact",
+        "meaning": "a selection practice that disadvantages a protected group"
+      },
+      {
+        "term": "human review requirement",
+        "meaning": "a rule that a person must make the final decision"
+      }
+    ]
+  },
+  {
+    "id": "shift-scheduling",
+    "title": "Scheduling Three Thousand Shifts",
+    "category": "HR & Internal Operations",
+    "difficulty": "Intermediate",
+    "scenario": "A retail chain schedules 3,000 hourly employees across 20 stores. Store managers spend about 15 hours a week building schedules in spreadsheets, and last-minute absences are covered by overtime at a 25% premium. Demand varies by day and season, and labour rules limit consecutive shifts and rest periods. The company wants to reduce scheduling time and overtime without worsening employee satisfaction. Hourly turnover is 35% a year, and predictable schedules are a stated retention factor.",
+    "question": "What should you recommend?",
+    "options": [
+      "Deploy automated scheduling in all 20 stores immediately.",
+      "Hire a central scheduling team to build all schedules.",
+      "Pilot demand-based scheduling in five stores, keep managers able to override, and measure overtime, schedule changes and employee satisfaction.",
+      "Keep spreadsheets but add a rule that overtime requires regional approval."
+    ],
+    "answer": 2,
+    "explanation": "A five-store pilot tests both the operational savings and the effect on employees, with manager override preserving local judgement. Measuring satisfaction prevents a cost win that damages retention.",
+    "wrong": [
+      "A chain-wide rollout risks violating labour rules or employee preferences before the system is proven.",
+      "Centralising scheduling adds headcount and removes the local knowledge that makes schedules work.",
+      "An approval rule reduces overtime but does not address the 15 hours of manual scheduling."
+    ],
+    "expressions": [
+      {
+        "term": "overtime premium",
+        "meaning": "extra pay for hours beyond the standard schedule"
+      },
+      {
+        "term": "demand-based scheduling",
+        "meaning": "staffing levels matched to predicted demand"
+      },
+      {
+        "term": "schedule adherence",
+        "meaning": "how closely actual work matches the published schedule"
+      }
+    ]
+  },
+  {
+    "id": "payroll-questions",
+    "title": "The Payroll Inbox",
+    "category": "HR & Internal Operations",
+    "difficulty": "Intermediate",
+    "scenario": "A company with 1,200 employees receives 300 payroll questions a month about payslips, tax codes and deductions. Two payroll specialists answer them, and response time averages two days. Errors in answers create real financial harm, and employees often escalate to their managers. The payroll system exposes an API but the policy documents are scattered across shared drives. Most questions arrive in the two days after payday.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Deploy a chatbot over all HR documents and let it answer payroll questions directly.",
+      "Add two more payroll specialists to reduce response time.",
+      "Publish a static FAQ and close the inbox.",
+      "Build a small assistant over approved payroll policies with citations and a mandatory escalation path for anything involving an individual's pay."
+    ],
+    "answer": 3,
+    "explanation": "Citations make answers checkable, and escalation protects employees from incorrect individual advice. Starting with approved policy content limits the blast radius of a wrong answer.",
+    "wrong": [
+      "Unrestricted answering on individual pay risks financial harm and erodes trust.",
+      "More specialists reduce delay but not the volume of repeated questions.",
+      "A static FAQ cannot handle the specific cases that generate most of the inbox."
+    ],
+    "expressions": [
+      {
+        "term": "citation-backed answer",
+        "meaning": "an answer that links to the policy it relies on"
+      },
+      {
+        "term": "escalation path",
+        "meaning": "the route from automation to a specialist"
+      },
+      {
+        "term": "response time",
+        "meaning": "time from question to first reply"
+      }
+    ]
+  },
+  {
+    "id": "knowledge-search",
+    "title": "Twenty Thousand Documents",
+    "category": "HR & Internal Operations",
+    "difficulty": "Advanced",
+    "scenario": "A consulting firm stores 20,000 internal documents across five systems. Employees report spending 25% of their time searching for information, and new joiners ask the same questions in chat. Documents have different access permissions, and some contain client-confidential material. A vendor offers an enterprise search assistant; the internal team could build a retrieval layer over the existing identity system in four months. The systems include a document platform, two wikis, a chat archive and a project drive.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Pilot the assistant on a permission-aware subset, measure search success and time saved, and require access control to be enforced before any document is indexed.",
+      "Index everything in one searchable store and apply permissions at query time.",
+      "Build the internal retrieval layer immediately because client confidentiality rules out vendors.",
+      "Give employees a chat assistant that answers from public web sources instead."
+    ],
+    "answer": 0,
+    "explanation": "Permission enforcement is a hard prerequisite, not a later feature. A permission-aware pilot tests usefulness and time saved on content that is safe to index while the build-versus-buy decision is made with evidence.",
+    "wrong": [
+      "Centralising confidential documents before access control is designed creates a breach risk.",
+      "Rejecting vendors before the pilot assumes the internal build is the only compliant option.",
+      "Public web answers do not solve the internal knowledge problem."
+    ],
+    "expressions": [
+      {
+        "term": "permission-aware retrieval",
+        "meaning": "search that only returns documents the user may see"
+      },
+      {
+        "term": "time saved per employee",
+        "meaning": "reduction in hours spent searching"
+      },
+      {
+        "term": "client confidentiality",
+        "meaning": "the obligation not to disclose client information"
+      }
+    ]
+  },
+  {
+    "id": "performance-summaries",
+    "title": "Drafting Twelve Hundred Reviews",
+    "category": "HR & Internal Operations",
+    "difficulty": "Advanced",
+    "scenario": "A company of 1,200 employees runs twice-yearly performance reviews. Managers write narrative summaries from project notes and peer feedback, and many admit to finishing them in a rush. HR wants more consistent, specific feedback. A model can draft summaries from structured notes. Works councils require that employees know how their review was produced, and managers remain accountable for what they sign.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Generate final reviews automatically from notes and send them to employees.",
+      "Pilot model-assisted drafts with managers editing and signing, disclose the use of assistance, and audit drafts for biased language.",
+      "Abandon the idea because performance reviews are too sensitive for automation.",
+      "Use the model only to rank employees by performance and skip narratives."
+    ],
+    "answer": 1,
+    "explanation": "Assisted drafting improves consistency while the manager remains the author, which matches both accountability and the works council requirement. A bias audit addresses the main risk of generated narratives.",
+    "wrong": [
+      "Sending unreviewed generated reviews removes managerial accountability and can embed bias.",
+      "Abandoning leaves the inconsistency HR wants to fix.",
+      "Ranking without narratives removes the specificity and context the review process exists to provide."
+    ],
+    "expressions": [
+      {
+        "term": "managerial accountability",
+        "meaning": "the manager's responsibility for the final assessment"
+      },
+      {
+        "term": "biased language",
+        "meaning": "wording that unfairly advantages or disadvantages a group"
+      },
+      {
+        "term": "informed disclosure",
+        "meaning": "telling employees how a decision was supported"
+      }
+    ]
+  },
+  {
+    "id": "pii-in-logs",
+    "title": "What the Prompts Remember",
+    "category": "AI Risk & Governance",
+    "difficulty": "Intermediate",
+    "scenario": "A customer service team uses an LLM assistant that receives full conversation history, including names, addresses and partial card numbers. Prompts and responses are logged verbatim for debugging and kept for 18 months. Engineers across three teams can read the logs. A security review found no evidence of misuse but flagged the exposure. The company is subject to GDPR and has a data-retention policy of 90 days for support records.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Restrict log access to the AI team and keep the 18-month retention.",
+      "Stop logging prompts entirely to eliminate the risk.",
+      "Redact personal data before logging, align retention with the 90-day policy, restrict access by role, and add a check that blocks card numbers from prompts.",
+      "Encrypt the log storage and continue as before."
+    ],
+    "answer": 2,
+    "explanation": "Redaction, retention alignment and access control address the data itself and the exposure window. Blocking card numbers prevents the most damaging class of data from entering the system at all.",
+    "wrong": [
+      "Narrower access reduces exposure but leaves personal data stored beyond policy.",
+      "No logging removes the ability to debug and investigate incidents.",
+      "Encryption at rest does not help against authorised readers or retention breaches."
+    ],
+    "expressions": [
+      {
+        "term": "data minimisation",
+        "meaning": "collecting and keeping only what is necessary"
+      },
+      {
+        "term": "redaction",
+        "meaning": "removing sensitive values before storage"
+      },
+      {
+        "term": "retention policy",
+        "meaning": "rules defining how long data may be kept"
+      }
+    ]
+  },
+  {
+    "id": "release-gate",
+    "title": "Shipping Without a Gate",
+    "category": "AI Risk & Governance",
+    "difficulty": "Intermediate",
+    "scenario": "A team wants to release a new model that improves benchmark accuracy by three points. There is no task-level evaluation, no rollback plan and no record of how the model behaves on edge cases. The release is scheduled for Friday, and the product manager argues that the benchmark improvement is sufficient evidence. The service handles customer-facing recommendations and has an error budget that is already half spent. The previous release caused a two-day quality regression that was noticed only through customer complaints.",
+    "question": "What should you recommend?",
+    "options": [
+      "Ship on Friday because the benchmark improvement is measurable and positive.",
+      "Ship to 100% of traffic and monitor closely for a week.",
+      "Cancel the model permanently because the evidence is insufficient.",
+      "Block the release until a task-level evaluation, a rollback plan and edge-case review are in place, then ship through a staged rollout."
+    ],
+    "answer": 3,
+    "explanation": "A benchmark gain is not evidence about this product's task. A task evaluation, rollback and staged rollout convert an unproven change into a controlled one, and the half-spent error budget makes caution more important.",
+    "wrong": [
+      "Shipping on a benchmark alone ignores the absence of task evidence and rollback.",
+      "A full rollout with monitoring exposes all users before the failure modes are known.",
+      "Cancelling permanently overreacts; the gap is evidence and process, not necessarily the model."
+    ],
+    "expressions": [
+      {
+        "term": "release gate",
+        "meaning": "a required check before a change can ship"
+      },
+      {
+        "term": "rollback plan",
+        "meaning": "a tested way to restore the previous version"
+      },
+      {
+        "term": "error budget",
+        "meaning": "the tolerated amount of failure within an objective"
+      }
+    ]
+  },
+  {
+    "id": "vendor-data-terms",
+    "title": "The Vendor's Fine Print",
+    "category": "AI Risk & Governance",
+    "difficulty": "Advanced",
+    "scenario": "A company plans to send customer support transcripts to a third-party LLM API. The vendor's standard terms allow it to use submitted data to improve its services unless the customer opts out. The security team can opt out, but the feature is buried in the contract and the vendor's subprocessors are listed in a separate document. The company has a regulatory obligation to disclose where customer data is processed. The API is already used by three teams and has no on-premise alternative.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Require a signed data processing agreement with training opt-out, a current subprocessor list and disclosure of processing locations before sending any data.",
+      "Proceed because the vendor is widely used and the data is only support transcripts.",
+      "Send anonymised transcripts without reviewing the contract, since anonymisation removes the risk.",
+      "Build an in-house model to avoid vendor terms entirely."
+    ],
+    "answer": 0,
+    "explanation": "Contractual controls and subprocessor transparency are the actual compliance requirements. Anonymisation helps but does not replace disclosure or the right to opt out of training.",
+    "wrong": [
+      "Popularity is not a legal basis and does not address the training clause.",
+      "Anonymisation reduces but does not eliminate re-identification risk, and the contract still governs processing.",
+      "An in-house model may be justified later but is a large response to a contract problem."
+    ],
+    "expressions": [
+      {
+        "term": "data processing agreement",
+        "meaning": "a contract governing a vendor's handling of data"
+      },
+      {
+        "term": "subprocessor",
+        "meaning": "a third party a vendor uses to process data"
+      },
+      {
+        "term": "opt-out of training",
+        "meaning": "a right to prevent data being used to improve a model"
+      }
+    ]
+  },
+  {
+    "id": "policy-hallucination",
+    "title": "The Wrong Answer About Parental Leave",
+    "category": "AI Risk & Governance",
+    "difficulty": "Intermediate",
+    "scenario": "An HR assistant answers employee questions from policy documents. In testing it correctly answered 82% of questions, but it invented a parental-leave entitlement in one case, quoting a policy that does not exist. Employees trust the assistant because it usually cites the right document. HR wants to launch next month, and the legal team wants stronger guarantees. The assistant answers about 4,000 questions a month and has replaced most email queries to HR.",
+    "question": "What should you recommend?",
+    "options": [
+      "Launch with a disclaimer that answers are not legal advice.",
+      "Launch only with answers restricted to cited passages, a refusal when no passage supports the answer, and escalation to HR for anything about individual entitlements.",
+      "Improve the model until it never makes mistakes.",
+      "Remove the assistant and publish a searchable policy portal instead."
+    ],
+    "answer": 1,
+    "explanation": "Grounding answers in cited passages and refusing when evidence is missing converts hallucination from a silent failure into a visible one. Individual entitlement questions need a human because the cost of a wrong answer is high.",
+    "wrong": [
+      "A disclaimer does not prevent an employee from acting on a false entitlement.",
+      "'Never makes mistakes' is not an achievable release criterion for a generative system.",
+      "A search portal removes the convenience without addressing whether grounded answers are possible."
+    ],
+    "expressions": [
+      {
+        "term": "hallucination",
+        "meaning": "a confident answer that is not supported by any source"
+      },
+      {
+        "term": "grounded answer",
+        "meaning": "an answer limited to the retrieved evidence"
+      },
+      {
+        "term": "abstention",
+        "meaning": "declining to answer when evidence is insufficient"
+      }
+    ]
+  },
+  {
+    "id": "credit-explainability",
+    "title": "Explaining a Decline",
+    "category": "AI Risk & Governance",
+    "difficulty": "Advanced",
+    "scenario": "A lender uses a gradient-boosted model to approve or decline credit. The model improves default prediction by six points over the previous scorecard but is difficult to explain. Regulation requires that applicants receive the main reasons for a decline, and the lender must be able to demonstrate that the model does not discriminate. The compliance team has not yet approved the model for production. The model was developed externally and delivered with limited documentation.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Deploy the model and provide a generic explanation that the decision was based on creditworthiness.",
+      "Use the model only for approvals and keep the old scorecard for declines.",
+      "Do not deploy until reason codes are validated, fairness testing across protected groups is completed, and the model is approved through the existing model risk process.",
+      "Replace the model with a simple rule set to guarantee explainability."
+    ],
+    "answer": 2,
+    "explanation": "Reason codes and fairness evidence are conditions of lawful use, not optional extras. Routing only approvals through the model still requires explanation for the declines and creates an inconsistent decision process.",
+    "wrong": [
+      "A generic reason does not meet the requirement to give the main reasons for a decline.",
+      "Using the model only for approvals leaves declines unexplained and produces inconsistent treatment.",
+      "Rules guarantee explainability but may sacrifice substantial predictive accuracy; the process should decide."
+    ],
+    "expressions": [
+      {
+        "term": "reason code",
+        "meaning": "a specific explanation for an adverse decision"
+      },
+      {
+        "term": "model risk approval",
+        "meaning": "formal sign-off that a model is fit for use"
+      },
+      {
+        "term": "fairness testing",
+        "meaning": "checking outcomes across protected groups"
+      }
+    ]
+  },
+  {
+    "id": "pilot-to-platform",
+    "title": "Three Pilots, No Platform",
+    "category": "Scaling & Change Management",
+    "difficulty": "Intermediate",
+    "scenario": "A company has three successful AI pilots: document search in legal, ticket triage in IT and a support assistant. Each was built by a different team with its own vendor, evaluation method and logging. All three are due to scale to other departments next quarter. Security reviews are repeated for each vendor, and costs are tracked in three spreadsheets. Leadership wants faster rollout without centralising everything.",
+    "question": "What should you recommend?",
+    "options": [
+      "Centralise all AI development in a single team and rebuild the pilots on one platform.",
+      "Let each team scale independently to preserve speed.",
+      "Pause scaling until a single enterprise vendor is selected.",
+      "Create a small platform team that owns shared evaluation, logging, security review and vendor contracts, while product teams keep ownership of their use cases."
+    ],
+    "answer": 3,
+    "explanation": "Shared infrastructure removes duplicated security and evaluation work without taking use-case ownership away from the teams that understand them. This is the middle path between full centralisation and fragmentation.",
+    "wrong": [
+      "Rebuilding working pilots discards proven value and slows delivery.",
+      "Independent scaling multiplies duplicated reviews and makes costs impossible to compare.",
+      "A single vendor pause assumes one provider can serve all three use cases."
+    ],
+    "expressions": [
+      {
+        "term": "platform team",
+        "meaning": "a team providing shared capabilities to product teams"
+      },
+      {
+        "term": "duplicated effort",
+        "meaning": "the same work repeated by different teams"
+      },
+      {
+        "term": "use-case ownership",
+        "meaning": "responsibility for a specific business application"
+      }
+    ]
+  },
+  {
+    "id": "change-resistance",
+    "title": "The Team That Does Not Want It",
+    "category": "Scaling & Change Management",
+    "difficulty": "Advanced",
+    "scenario": "An insurer is introducing AI-assisted claims processing to 200 handlers. The pilot cut processing time by 30%, but handlers say the tool is inaccurate and slow, and two team leaders have told staff not to use it. The union has asked for a consultation. Management wants full adoption in eight weeks and has already announced the timeline to the board. Handlers process about 120 claims a day each, and the pilot group reported saving 40 minutes a day.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Pause the mandate, run structured consultations with handlers and the union, fix the top usability issues, and adopt in phases with trained champions.",
+      "Mandate use through performance targets and proceed with the eight-week plan.",
+      "Abandon the tool because the pilot results do not reflect real work.",
+      "Reduce the scope to one team and let adoption spread organically."
+    ],
+    "answer": 0,
+    "explanation": "Resistance is evidence about the implementation, not just about attitudes. Consultation, fixing real usability problems and phased adoption address the causes and give the change a chance to stick.",
+    "wrong": [
+      "Targets force compliance without adoption and increase the risk of workarounds.",
+      "Abandoning discards a measured 30% improvement because of an implementation problem.",
+      "Organic spread is slow and leaves the usability issues unaddressed."
+    ],
+    "expressions": [
+      {
+        "term": "change management",
+        "meaning": "the work of helping people adopt a new process"
+      },
+      {
+        "term": "adoption rate",
+        "meaning": "share of the target group actively using the tool"
+      },
+      {
+        "term": "workaround",
+        "meaning": "an informal method used to avoid the new process"
+      }
+    ]
+  },
+  {
+    "id": "cost-at-scale",
+    "title": "The Cost That Grew With Success",
+    "category": "Scaling & Change Management",
+    "difficulty": "Advanced",
+    "scenario": "An assistant costs €0.02 per request in a 500-user pilot. When it opens to 8,000 employees, usage grows faster than headcount: people paste longer documents and hold longer conversations. Cost per request rises to €0.11, and the monthly bill is projected at €400,000. Finance has approved €120,000 a month. The assistant is popular and management does not want to withdraw it.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Raise the budget to €400,000 because the assistant is clearly valuable.",
+      "Analyse usage by feature and context length, cap or price the expensive paths, route simple requests to a cheaper model, and set per-team budgets before expanding.",
+      "Restrict access to 2,000 users to stay within budget.",
+      "Shut the assistant down until costs can be modelled."
+    ],
+    "answer": 1,
+    "explanation": "The cost driver is usage behaviour, not user count. Measuring by feature and context length identifies where to optimise, and routing plus budgets keeps spend predictable without removing the value.",
+    "wrong": [
+      "A fourfold budget increase without understanding the drivers sets a precedent and leaves the trend unchecked.",
+      "Cutting users discards value indiscriminately instead of targeting the expensive paths.",
+      "Shutdown removes a popular service for a problem that may be solvable with routing and limits."
+    ],
+    "expressions": [
+      {
+        "term": "unit cost",
+        "meaning": "cost per request or per user"
+      },
+      {
+        "term": "cost driver",
+        "meaning": "the factor that causes cost to rise"
+      },
+      {
+        "term": "usage-based pricing",
+        "meaning": "charging according to consumption"
+      }
+    ]
+  },
+  {
+    "id": "twelve-countries",
+    "title": "One Model, Twelve Countries",
+    "category": "Scaling & Change Management",
+    "difficulty": "Advanced",
+    "scenario": "A bank has deployed a customer-facing assistant in one country with strong results. Leadership wants it in twelve countries within six months. Each country has different language requirements, privacy rules and product catalogues, and some regulators require local review. The central team has four engineers and no local presence. Support teams in each country are sceptical after a previous failed rollout.",
+    "question": "What should you recommend?",
+    "options": [
+      "Roll out to all twelve countries simultaneously to maintain momentum.",
+      "Let each country build its own assistant independently.",
+      "Tier the rollout: start with three countries that share language and regulatory profiles, build a reusable localisation kit, and add markets as reviews and support readiness are confirmed.",
+      "Delay until a single global regulator approves the assistant."
+    ],
+    "answer": 2,
+    "explanation": "Tiering groups markets by similarity, proves the localisation approach and creates reusable components. Readiness gates for review and support prevent the failures that made local teams sceptical.",
+    "wrong": [
+      "Simultaneous rollout multiplies regulatory and support risk with a four-person team.",
+      "Independent builds fragment the product and repeat the same work twelve times.",
+      "Waiting for a single global approval misunderstands how local regulation works."
+    ],
+    "expressions": [
+      {
+        "term": "phased rollout",
+        "meaning": "releasing in stages rather than everywhere at once"
+      },
+      {
+        "term": "localisation",
+        "meaning": "adapting a product to a local language and market"
+      },
+      {
+        "term": "regulatory approval",
+        "meaning": "formal acceptance by a local regulator"
+      }
+    ]
+  },
+  {
+    "id": "coe-vs-federated",
+    "title": "Who Owns AI Inside the Company?",
+    "category": "Scaling & Change Management",
+    "difficulty": "Advanced",
+    "scenario": "A company has 14 business units, each experimenting with AI tools. Two units have built production systems; the others are buying point solutions. Security has reviewed the same vendor four times, and there is no shared evaluation standard. The CEO wants both faster adoption and stronger governance. A central AI team of six exists but is seen as a bottleneck.",
+    "question": "What is the strongest recommendation?",
+    "options": [
+      "Give the central team approval authority over every AI initiative.",
+      "Dissolve the central team and let business units self-govern.",
+      "Mandate one vendor for all business units to simplify procurement.",
+      "Create a federated model: central standards, shared evaluation and security tooling, with business units owning delivery and a lightweight review for high-risk use cases."
+    ],
+    "answer": 3,
+    "explanation": "Federation matches the CEO's two goals: units keep delivery speed while shared standards and tooling remove duplicated review. Risk-based review concentrates central attention where it matters.",
+    "wrong": [
+      "Central approval for everything recreates the bottleneck the CEO wants to remove.",
+      "Self-governance repeats the duplicated reviews and inconsistent evaluation already observed.",
+      "A single vendor cannot serve 14 units' needs and creates concentration risk."
+    ],
+    "expressions": [
+      {
+        "term": "federated model",
+        "meaning": "central standards with distributed delivery"
+      },
+      {
+        "term": "centre of excellence",
+        "meaning": "a central team providing expertise and shared tools"
+      },
+      {
+        "term": "risk-based review",
+        "meaning": "more scrutiny for higher-risk use cases"
+      }
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Business case interviews{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Business case interviews · {{ total }} cases · B2–C1</p>
+  <h1>Think like the candidate they want to hire.</h1>
+  <p class="lead">Forty short business cases for AI engineers, forward deployed engineers and AI consultants.
+     Each one asks for a recommendation under real constraints — budget, timeline, data, regulation —
+     and explains why the other three options are weaker.</p>
+  <div class="stats">
+    <div><b>{{ total }}</b><span>cases</span></div>
+    <div><b>{{ categories|length }}</b><span>categories</span></div>
+    <div><b>5</b><span>cases per category</span></div>
+    <div><b>1–2</b><span>minutes each</span></div>
+  </div>
+</section>
+
+<section class="filters">
+  <button class="chip active" data-cat="all">All</button>
+  {% for cat in categories %}<button class="chip" data-cat="{{ cat }}">{{ cat }}</button>{% endfor %}
+</section>
+
+<section class="grid">
+  {% for c in cases %}
+  <article class="card biz-card" data-cat="{{ c.category }}">
+    <div class="card-top">
+      <span class="track">{{ c.category }}</span>
+      <span class="price {{ 'free' if c.difficulty == 'Intermediate' else 'paid' }}">{{ c.difficulty }}</span>
+    </div>
+    <h3><a href="/business/{{ c.id }}">{{ c.title }}</a></h3>
+    <p class="summary">{{ c.scenario|truncate(140) }}</p>
+    <div class="card-foot">
+      <span>Case {{ loop.index }} of {{ total }}</span>
+      <span class="done" data-biz="{{ c.id }}"></span>
+      <a class="start" href="/business/{{ c.id }}">Open →</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="how">
+  <h2>How the cases work</h2>
+  <ol>
+    <li><b>Read the business situation.</b> A company, a process and the constraints it actually faces.</li>
+    <li><b>Pick the strongest recommendation.</b> All four options are plausible; three contain a realistic mistake.</li>
+    <li><b>Read the debrief.</b> Why the best answer wins, why each alternative is weaker, and the expressions to reuse.</li>
+    <li><b>Reuse the language.</b> Every case gives you three business expressions you can say in an interview.</li>
+  </ol>
+</section>
+{% endblock %}

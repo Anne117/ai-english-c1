@@ -273,3 +273,63 @@ def test_translate_glossary(client):
 def test_translate_validation(client):
     assert client.post("/api/translate", json={"text": ""}).status_code == 400
     assert client.post("/api/translate", json={"text": "x" * 600}).status_code == 413
+
+
+# ---------- business case interviews ----------
+
+from app import BUSINESS, BUSINESS_CATEGORIES  # noqa: E402
+
+
+def test_business_index(client):
+    res = client.get("/business")
+    assert res.status_code == 200
+    html = html_lib.unescape(res.get_data(as_text=True))
+    for cat in BUSINESS_CATEGORIES:
+        assert cat in html
+    assert len(BUSINESS) == 40
+
+
+def test_every_business_case_renders(client):
+    for case in BUSINESS:
+        res = client.get(f"/business/{case['id']}")
+        assert res.status_code == 200
+        html = html_lib.unescape(res.get_data(as_text=True))
+        assert case["title"] in html
+        for opt in case["options"]:
+            assert opt in html
+
+
+def test_business_case_404(client):
+    assert client.get("/business/nope").status_code == 404
+
+
+def test_business_check_correct(client):
+    case = BUSINESS[0]
+    data = client.post(f"/api/business/check/{case['id']}", json={"answer": case["answer"]}).get_json()
+    assert data["ok"] is True
+    assert data["correct_text"] == case["options"][case["answer"]]
+    assert len(data["wrong"]) == 3
+    assert 3 <= len(data["expressions"]) <= 5
+
+
+def test_business_check_wrong(client):
+    case = BUSINESS[0]
+    wrong = (case["answer"] + 1) % 4
+    data = client.post(f"/api/business/check/{case['id']}", json={"answer": wrong}).get_json()
+    assert data["ok"] is False
+    assert data["correct"] == case["answer"]
+
+
+def test_business_shape_and_randomisation():
+    assert len(BUSINESS) == 40
+    from collections import Counter
+    assert Counter(c["category"] for c in BUSINESS) == Counter({c: 5 for c in BUSINESS_CATEGORIES})
+    assert Counter(c["answer"] for c in BUSINESS) == Counter({0: 10, 1: 10, 2: 10, 3: 10})
+    for case in BUSINESS:
+        assert len(case["options"]) == 4
+        assert 0 <= case["answer"] < 4
+        assert len(case["wrong"]) == 3
+        assert 3 <= len(case["expressions"]) <= 5
+        sentences = [s for s in case["scenario"].replace("?", ".").split(".") if s.strip()]
+        assert 5 <= len(sentences) <= 7
+        assert case["difficulty"] in {"Intermediate", "Advanced"}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ case.title }}{% endblock %}
+{% block content %}
+<article class="lesson biz-case" data-case="{{ case.id }}" data-next="{{ nxt.id if nxt else '' }}">
+  <a class="back" href="/business">← All business cases</a>
+  <p class="eyebrow">{{ case.category }} · {{ case.difficulty }} · Case {{ number }} of {{ total }}</p>
+  <h1>{{ case.title }}</h1>
+  <p class="translate-hint">Выделите слово или фразу — появится кнопка «Перевести». Кнопка <b>RU</b> рядом с объяснением показывает его по-русски.</p>
+
+  <section class="block">
+    <h2>Business case</h2>
+    <p class="prose scenario">{{ case.scenario }}</p>
+    <p class="qtext"><b>What should you recommend?</b></p>
+    <div class="options" id="biz-options">
+      {% for opt in case.options %}
+      <button class="option" data-index="{{ loop.index0 }}">
+        <span class="letter">{{ "ABCD"[loop.index0] }}</span><span class="option-text">{{ opt }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="actions">
+      <button id="biz-submit" class="primary" disabled>Submit recommendation</button>
+      <span id="biz-verdict" class="score"></span>
+    </div>
+  </section>
+
+  <section class="debrief" id="biz-debrief" hidden>
+    <div class="verdict-badge" id="biz-badge"></div>
+    <h2>The strongest answer</h2>
+    <p class="best-answer" id="biz-best"></p>
+    <h3>Why this works</h3>
+    <p class="prose" id="biz-why"></p>
+    <div class="others">
+      <h3>Why the other options are weaker</h3>
+      <ul id="biz-others"></ul>
+    </div>
+    <h3>Expressions to reuse</h3>
+    <ul class="expressions" id="biz-expressions"></ul>
+    <div class="actions">
+      {% if nxt %}<a class="primary btn-link" href="/business/{{ nxt.id }}">Next case →</a>
+      {% else %}<a class="primary btn-link" href="/business">Back to all cases</a>{% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}

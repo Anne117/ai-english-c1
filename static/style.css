@@ -328,3 +328,13 @@ section[id] { scroll-margin-top: 84px; }
 .sel-note { margin-top: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 
 .translate-hint { font-size: 13px; color: var(--muted); margin: -8px 0 16px; }
+
+/* business cases */
+.verdict-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11px;
+  font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+.verdict-badge.best { background: var(--ok-bg); color: var(--ok); }
+.verdict-badge.weak { background: var(--bad-bg); color: var(--bad); }
+.best-answer { font-weight: 650; font-size: 16px; }
+.scenario { font-size: 16px; }
+.expressions { list-style: none; padding: 0; display: grid; gap: 8px; margin: 10px 0 18px; }
+.expressions li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 14px; }

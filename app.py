@@ -18,6 +18,9 @@ LISTEN_BY_ID = {item["id"]: item for item in SKILLS["listening"]}
 DRILLS = json.loads((BASE / "data/drills.json").read_text(encoding="utf-8"))
 DRILL_BY_ID = {drill["id"]: drill for drill in DRILLS}
 GLOSSARY_RU = json.loads((BASE / "data/glossary_ru.json").read_text(encoding="utf-8"))
+BUSINESS = json.loads((BASE / "data/business_cases.json").read_text(encoding="utf-8"))
+BUSINESS_BY_ID = {case["id"]: case for case in BUSINESS}
+BUSINESS_CATEGORIES = list(dict.fromkeys(case["category"] for case in BUSINESS))
 TRANSLATION_CACHE: dict[str, str] = {}
 
 app = Flask(__name__)
@@ -30,7 +33,8 @@ def index():
                            total_min=sum(lesson["minutes"] for lesson in LESSONS),
                            game_minutes=sum(case["minutes"] for case in CASES),
                            drills=len(DRILLS),
-                           drill_cases=sum(len(d["cases"]) for d in DRILLS))
+                           drill_cases=sum(len(d["cases"]) for d in DRILLS),
+                           business_total=len(BUSINESS))
 
 
 @app.get("/lesson/<lesson_id>")
@@ -153,6 +157,48 @@ def listening_check(item_id: str):
                     "results": results})
 
 
+@app.get("/business")
+def business():
+    counts = {cat: sum(1 for c in BUSINESS if c["category"] == cat) for cat in BUSINESS_CATEGORIES}
+    return render_template("business.html", cases=BUSINESS, categories=BUSINESS_CATEGORIES,
+                           counts=counts, total=len(BUSINESS))
+
+
+@app.get("/business/<case_id>")
+def business_case(case_id: str):
+    item = BUSINESS_BY_ID.get(case_id)
+    if not item:
+        abort(404)
+    same = [c for c in BUSINESS if c["category"] == item["category"]]
+    idx = same.index(item)
+    nxt = same[idx + 1] if idx + 1 < len(same) else None
+    if nxt is None:
+        all_idx = BUSINESS.index(item)
+        nxt = BUSINESS[all_idx + 1] if all_idx + 1 < len(BUSINESS) else None
+    return render_template("business_case.html", case=item, nxt=nxt,
+                           number=BUSINESS.index(item) + 1, total=len(BUSINESS),
+                           category_count=len(same))
+
+
+@app.post("/api/business/check/<case_id>")
+def business_check(case_id: str):
+    item = BUSINESS_BY_ID.get(case_id)
+    if not item:
+        abort(404)
+    given = (request.get_json(silent=True) or {}).get("answer")
+    ok = given == item["answer"]
+    wrong = []
+    k = 0
+    for i, opt in enumerate(item["options"]):
+        if i != item["answer"]:
+            wrong.append({"index": i, "text": opt, "why": item["wrong"][k]})
+            k += 1
+    return jsonify({"ok": ok, "correct": item["answer"],
+                    "correct_text": item["options"][item["answer"]],
+                    "explanation": item["explanation"], "wrong": wrong,
+                    "expressions": item["expressions"]})
+
+
 @app.get("/drills")
 def drills():
     return render_template("drills.html", drills=DRILLS,
@@ -225,7 +271,8 @@ def translate():
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "lessons": len(LESSONS), "cases": len(CASES),
-            "listening": len(SKILLS["listening"]), "drills": len(DRILLS)}
+            "listening": len(SKILLS["listening"]), "drills": len(DRILLS),
+            "business": len(BUSINESS)}
 
 
 if __name__ == "__main__":

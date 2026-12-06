@@ -159,7 +159,7 @@
       if (window.attachRu) window.attachRu(whyEl);
       const list = document.getElementById("others-list");
       list.innerHTML = "";
-      data.wrong.forEach((w) => {
+      data.wrong.slice().sort((a, b) => letterFor[a.index].localeCompare(letterFor[b.index])).forEach((w) => {
         const li = document.createElement("li");
         li.innerHTML = "<b>" + "ABCD"[w.index] + ".</b> " + w.why;
         list.appendChild(li);
@@ -758,4 +758,129 @@
     if (!pop.hidden && !pop.contains(e.target) && e.target !== selBtn) hidePopup();
   });
   window.addEventListener("scroll", hideSel, { passive: true });
+})();
+
+/* ---------- business case interviews ---------- */
+(function () {
+  const KEY = "aieng-business";
+
+  /* index: progress + category filter */
+  document.querySelectorAll(".done[data-biz]").forEach((el) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}")[el.dataset.biz];
+      if (saved) el.textContent = saved.ok ? "✓ best answer" : "seen";
+    } catch (e) { /* ignore */ }
+  });
+
+  const chips = document.querySelectorAll(".filters .chip[data-cat]");
+  if (chips.length) {
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const cat = chip.dataset.cat;
+        document.querySelectorAll(".biz-card").forEach((card) => {
+          card.style.display = cat === "all" || card.dataset.cat === cat ? "" : "none";
+        });
+      });
+    });
+  }
+
+  const page = document.querySelector(".biz-case");
+  if (!page) return;
+  const id = page.dataset.case;
+  const box = document.getElementById("biz-options");
+  const buttons = Array.from(box.querySelectorAll(".option"));
+  const submit = document.getElementById("biz-submit");
+  const verdict = document.getElementById("biz-verdict");
+  const letters = "ABCD";
+  const letterFor = {};
+  let chosen = null;
+
+  /* randomise option order and re-letter for display */
+  for (let i = buttons.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [buttons[i], buttons[j]] = [buttons[j], buttons[i]];
+  }
+  buttons.forEach((btn, i) => {
+    box.appendChild(btn);
+    btn.dataset.letter = letters[i];
+    btn.querySelector(".letter").textContent = letters[i];
+    letterFor[btn.dataset.index] = letters[i];
+  });
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      buttons.forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      chosen = Number(btn.dataset.index);
+      submit.disabled = false;
+    });
+  });
+
+  submit.addEventListener("click", async () => {
+    if (chosen === null) return;
+    submit.disabled = true;
+    submit.textContent = "Checking…";
+    try {
+      const res = await fetch("/api/business/check/" + id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer: chosen }),
+      });
+      const data = await res.json();
+
+      buttons.forEach((b) => {
+        b.disabled = true;
+        const i = Number(b.dataset.index);
+        if (i === data.correct) b.classList.add("correct");
+        else if (i === chosen) b.classList.add("wrong");
+      });
+
+      const badge = document.getElementById("biz-badge");
+      badge.textContent = data.ok ? "Best answer" : "Not the strongest option";
+      badge.className = "verdict-badge " + (data.ok ? "best" : "weak");
+      verdict.textContent = data.ok ? "Correct." : "Incorrect.";
+      verdict.style.color = data.ok ? "var(--ok)" : "var(--bad)";
+
+      document.getElementById("biz-best").textContent =
+        letterFor[data.correct] + ". " + data.correct_text;
+      document.getElementById("biz-why").textContent = data.explanation;
+      if (window.attachRu) window.attachRu(document.getElementById("biz-why"));
+
+      const list = document.getElementById("biz-others");
+      list.innerHTML = "";
+      data.wrong.slice().sort((a, b) => letterFor[a.index].localeCompare(letterFor[b.index])).forEach((w) => {
+        const li = document.createElement("li");
+        li.innerHTML = "<b>" + letterFor[w.index] + ".</b> " + w.why;
+        list.appendChild(li);
+        if (window.attachRu) window.attachRu(li);
+      });
+
+      const exps = document.getElementById("biz-expressions");
+      exps.innerHTML = "";
+      data.expressions.forEach((ex) => {
+        const li = document.createElement("li");
+        li.innerHTML = "<b>" + ex.term + "</b> — " + ex.meaning;
+        exps.appendChild(li);
+        if (window.attachRu) window.attachRu(li);
+      });
+
+      document.getElementById("biz-debrief").hidden = false;
+      document.getElementById("biz-debrief").scrollIntoView({ behavior: "smooth" });
+
+      try {
+        const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+        all[id] = { ok: data.ok };
+        localStorage.setItem(KEY, JSON.stringify(all));
+      } catch (e) { /* ignore */ }
+    } catch (e) {
+      verdict.textContent = "Network error — try again.";
+      verdict.style.color = "var(--bad)";
+      submit.disabled = false;
+    } finally {
+      submit.textContent = "Submit recommendation";
+    }
+  });
 })();
