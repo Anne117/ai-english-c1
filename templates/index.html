@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Course{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Context-first English · C1 · AI engineering</p>
+  <h1>Understand the work, not just the words.</h1>
+  <p class="lead">Eight lessons built from real engineering situations: inference economics, incident response,
+     secrets management, evaluation, uncertainty and risk. Each lesson is a task, not a glossary.</p>
+  <div class="stats">
+    <div><b>{{ lessons|length }}</b><span>lessons</span></div>
+    <div><b>{{ (total_min / 60)|round(1) }} h</b><span>of material</span></div>
+    <div><b>C1</b><span>target level</span></div>
+    <div><b>Free</b><span>{{ lessons|selectattr('price','equalto','Free')|list|length }} lessons</span></div>
+  </div>
+</section>
+
+<section class="filters" id="catalog">
+  <button class="chip active" data-filter="all">All</button>
+  {% for track in tracks %}<button class="chip" data-filter="{{ track }}">{{ track }}</button>{% endfor %}
+  <button class="chip" data-filter="Free">Free</button>
+  <button class="chip" data-filter="Paid">Paid</button>
+</section>
+
+<section class="grid" id="lessons">
+  {% for l in lessons %}
+  <article class="card" data-track="{{ l.track }}" data-price="{{ l.price }}" data-id="{{ l.id }}">
+    <div class="card-top">
+      <span class="track">{{ l.track }}</span>
+      <span class="price {{ 'free' if l.price == 'Free' else 'paid' }}">{{ l.price }}</span>
+    </div>
+    <h3><a href="/lesson/{{ l.id }}">{{ l.title }}</a></h3>
+    <p class="summary">{{ l.summary }}</p>
+    <div class="card-foot">
+      <span>{{ l.minutes }} min</span>
+      <span class="done" data-done="{{ l.id }}"></span>
+      <a class="start" href="/lesson/{{ l.id }}">Start →</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="how" id="how">
+  <h2>How a lesson works</h2>
+  <ol>
+    <li><b>Context.</b> A short technical text at C1 — the language you actually meet at work.</li>
+    <li><b>Glossary in use.</b> Terms with collocations and an example, not isolated translations.</li>
+    <li><b>Tasks.</b> Comprehension, cloze, rewriting and speaking — checked instantly.</li>
+    <li><b>Production.</b> Write or say the answer, then compare with a model version.</li>
+  </ol>
+</section>
+{% endblock %}

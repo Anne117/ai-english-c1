@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<article class="lesson" data-lesson="{{ lesson.id }}">
+  <a class="back" href="/">← Catalog</a>
+  <p class="eyebrow">{{ lesson.track }} · {{ lesson.minutes }} min · {{ lesson.price }}</p>
+  <h1>{{ lesson.title }}</h1>
+  <p class="lead">{{ lesson.summary }}</p>
+
+  <section class="block">
+    <h2>1. Context</h2>
+    {% for p in lesson.context %}<p class="prose">{{ p }}</p>{% endfor %}
+  </section>
+
+  <section class="block">
+    <h2>2. Glossary in use</h2>
+    <div class="glossary">
+      {% for g in lesson.glossary %}
+      <div class="term">
+        <div class="term-head"><b>{{ g.term }}</b><span class="coll">{{ g.collocation }}</span></div>
+        <p>{{ g.meaning }}</p>
+        <p class="ex">“{{ g.example }}”</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>3. Comprehension</h2>
+    {% for q in lesson.quiz %}
+    <div class="q" data-q="{{ q.id }}">
+      <p class="qtext">{{ loop.index }}. {{ q.question }}</p>
+      {% for opt in q.options %}
+      <label class="opt"><input type="radio" name="{{ q.id }}" value="{{ loop.index0 }}"> {{ opt }}</label>
+      {% endfor %}
+      <p class="fb" data-fb="{{ q.id }}"></p>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="block">
+    <h2>4. Precision: fill the gap</h2>
+    {% for c in lesson.cloze %}
+    <div class="q cloze" data-q="{{ c.id }}">
+      <p class="qtext">{{ loop.index }}. {{ c.sentence }}</p>
+      <input type="text" name="{{ c.id }}" placeholder="{{ c.hint }}" autocomplete="off">
+      <p class="fb" data-fb="{{ c.id }}"></p>
+    </div>
+    {% endfor %}
+  </section>
+
+  <div class="actions">
+    <button id="check" class="primary">Check answers</button>
+    <span id="score" class="score"></span>
+  </div>
+
+  <section class="block">
+    <h2>5. Production</h2>
+    {% for p in lesson.production %}
+    <div class="task">
+      <p class="qtext">{{ p.task }}</p>
+      <textarea rows="3" placeholder="Write your version…"></textarea>
+      <details><summary>Model answer</summary><p>{{ p.model }}</p></details>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="block">
+    <h2>6. Speaking</h2>
+    <ul class="speak">{% for s in lesson.speaking %}<li>{{ s }}</li>{% endfor %}</ul>
+  </section>
+
+  <section class="block takeaways">
+    <h2>Takeaways</h2>
+    <ul>{% for t in lesson.takeaways %}<li>{{ t }}</li>{% endfor %}</ul>
+  </section>
+</article>
+{% endblock %}

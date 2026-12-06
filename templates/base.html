@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI English C1 — {% block title %}Course{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark"></span> AI English <span class="lvl">C1</span></a>
+  <nav><a href="/">Catalog</a><a href="/#how">How it works</a></nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer class="foot">
+  <span>Context-first English for AI engineers · C1</span>
+  <span>Progress is stored in your browser.</span>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
