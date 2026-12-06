@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Interview game{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Business game · {{ cases|length }} rounds · C1–C2</p>
+  <h1>The interview game.</h1>
+  <p class="lead">One situation, one decision, four plausible answers. It is not a vocabulary quiz:
+     each round is the kind of judgement an AI engineering interview actually tests, and every choice
+     is explained — including why the other three are wrong.</p>
+  <div class="stats">
+    <div><b>{{ cases|length }}</b><span>rounds</span></div>
+    <div><b>{{ total_minutes }}</b><span>minutes</span></div>
+    <div><b>1</b><span>correct answer per round</span></div>
+    <div><b id="game-progress">0 / {{ cases|length }}</b><span>completed</span></div>
+  </div>
+  <div class="actions">
+    <a class="primary btn-link" id="game-start" href="/game/{{ cases[0].id }}">Start round 1</a>
+    <a class="ghost" href="/game/result">My result</a>
+  </div>
+</section>
+
+<section class="grid">
+  {% for c in cases %}
+  <article class="card round-card" data-id="{{ c.id }}">
+    <div class="card-top">
+      <span class="track">Round {{ c.round }}</span>
+      <span class="price {{ 'free' if c.level == 'C1' else 'paid' }}">{{ c.level }}</span>
+    </div>
+    <h3><a href="/game/{{ c.id }}">{{ c.title }}</a></h3>
+    <p class="summary">{{ c.role }}</p>
+    <div class="card-foot">
+      <span>{{ c.minutes }} min</span>
+      <span class="done" data-round="{{ c.id }}"></span>
+      <a class="start" href="/game/{{ c.id }}">Open →</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="how">
+  <h2>How the game works</h2>
+  <ol>
+    <li><b>Read the situation.</b> A short brief with the numbers an engineer would have.</li>
+    <li><b>Choose one of four.</b> All four are defensible-sounding; only one is the strongest move.</li>
+    <li><b>Read the debrief.</b> Why the answer is right and why each alternative fails.</li>
+    <li><b>Get a rank.</b> Eight rounds, one point each: Junior, Mid, Senior or Staff.</li>
+  </ol>
+</section>
+{% endblock %}

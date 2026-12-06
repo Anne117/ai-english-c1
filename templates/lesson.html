@@ -65,8 +65,20 @@
     {% endfor %}
   </section>
 
+  <section class="block stretch">
+    <h2>6. Stretch (C2): register and nuance</h2>
+    <p class="hint">Rewrite each line for the audience given. Aim for accurate hedging, not longer sentences.</p>
+    {% for p in lesson.stretch %}
+    <div class="task">
+      <p class="qtext">{{ p.task }}</p>
+      <textarea rows="3" placeholder="Write your version…"></textarea>
+      <details><summary>Model answer</summary><p>{{ p.model }}</p></details>
+    </div>
+    {% endfor %}
+  </section>
+
   <section class="block">
-    <h2>6. Speaking</h2>
+    <h2>7. Speaking</h2>
     <ul class="speak">{% for s in lesson.speaking %}<li>{{ s }}</li>{% endfor %}</ul>
   </section>
 

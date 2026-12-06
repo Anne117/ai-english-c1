@@ -34,7 +34,7 @@
   }
 
   /* ---------- lesson ---------- */
-  const lesson = document.querySelector(".lesson");
+  const lesson = document.querySelector(".lesson[data-lesson]");
   if (!lesson) return;
   const id = lesson.dataset.lesson;
   const btn = document.getElementById("check");
@@ -77,4 +77,135 @@
       btn.textContent = "Check answers";
     }
   });
+})();
+
+/* ---------- interview game ---------- */
+(function () {
+  const KEY = "aieng-c1-game";
+  function store() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveResult(id, ok, chosen) {
+    const s = store();
+    s[id] = { ok: ok, chosen: chosen, at: new Date().toISOString() };
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+
+  /* game index */
+  const progressEl = document.getElementById("game-progress");
+  if (progressEl) {
+    const s = store();
+    const cards = Array.from(document.querySelectorAll(".round-card"));
+    let done = 0;
+    cards.forEach((card) => {
+      const rec = s[card.dataset.id];
+      if (rec) {
+        done += 1;
+        const badge = card.querySelector("[data-round]");
+        if (badge) badge.textContent = rec.ok ? "✓ correct" : "✗ seen";
+      }
+    });
+    progressEl.textContent = done + " / " + cards.length;
+    const start = document.getElementById("game-start");
+    if (start && done > 0 && done < cards.length) {
+      const next = cards.find((c) => !s[c.dataset.id]) || cards[0];
+      start.href = "/game/" + next.dataset.id;
+      start.textContent = "Continue →";
+    }
+  }
+
+  /* single case */
+  const box = document.querySelector(".case");
+  if (!box) return;
+  const id = box.dataset.case;
+  const options = Array.from(document.querySelectorAll(".option"));
+  const submit = document.getElementById("submit");
+  const verdict = document.getElementById("verdict");
+  let chosen = null;
+
+  options.forEach((opt) => {
+    opt.addEventListener("click", () => {
+      if (submit.disabled && chosen !== null && verdict.textContent) return;
+      options.forEach((o) => o.classList.remove("selected"));
+      opt.classList.add("selected");
+      chosen = Number(opt.dataset.index);
+      submit.disabled = false;
+    });
+  });
+
+  submit.addEventListener("click", async () => {
+    if (chosen === null) return;
+    submit.disabled = true;
+    submit.textContent = "Checking…";
+    try {
+      const res = await fetch("/api/game/check/" + id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer: chosen }),
+      });
+      const data = await res.json();
+      options.forEach((o) => {
+        o.disabled = true;
+        const i = Number(o.dataset.index);
+        if (i === data.correct) o.classList.add("correct");
+        else if (i === chosen) o.classList.add("wrong");
+      });
+      verdict.textContent = data.ok ? "Correct decision." : "Not the strongest move.";
+      verdict.style.color = data.ok ? "var(--ok)" : "var(--bad)";
+      document.getElementById("why").textContent = data.explanation;
+      const list = document.getElementById("others-list");
+      list.innerHTML = "";
+      data.wrong.forEach((w) => {
+        const li = document.createElement("li");
+        li.innerHTML = "<b>" + "ABCD"[w.index] + ".</b> " + w.why;
+        list.appendChild(li);
+      });
+      document.getElementById("takeaway").textContent = data.takeaway;
+      document.getElementById("debrief").hidden = false;
+      document.getElementById("debrief").scrollIntoView({ behavior: "smooth" });
+      saveResult(id, data.ok, chosen);
+
+      const last = box.dataset.last === "1";
+      const nextLink = document.querySelector(".debrief .btn-link[href^='/game/']");
+      if (!last && nextLink) nextLink.textContent = "Next round →";
+    } catch (e) {
+      verdict.textContent = "Network error — try again.";
+      verdict.style.color = "var(--bad)";
+      submit.disabled = false;
+    } finally {
+      submit.textContent = "Submit decision";
+    }
+  });
+
+  /* result page */
+  const list = document.getElementById("result-list");
+  const dataEl = document.getElementById("cases-data");
+  if (list && dataEl) {
+    const cases = JSON.parse(dataEl.textContent);
+    const s = store();
+    let score = 0;
+    cases.forEach((c) => {
+      const rec = s[c.id];
+      const li = document.createElement("li");
+      const mark = rec ? (rec.ok ? "✓" : "✗") : "—";
+      const cls = rec ? (rec.ok ? "ok" : "bad") : "";
+      if (rec && rec.ok) score += 1;
+      li.innerHTML = '<span class="' + cls + '">' + mark + "</span><span>" +
+        c.title + '</span><a href="/game/' + c.id + '">revisit</a>';
+      list.appendChild(li);
+    });
+    const total = cases.length;
+    document.getElementById("rank-score").textContent = score;
+    document.getElementById("rank-total").textContent = "of " + total;
+    document.getElementById("rank-bar").style.width = Math.round((score / total) * 100) + "%";
+
+    let rank, note;
+    if (score === total) { rank = "Staff / Lead"; note = "You make the call and can defend it under pressure."; }
+    else if (score >= total - 1) { rank = "Senior"; note = "Strong judgement; one edge case to revisit."; }
+    else if (score >= total - 2) { rank = "Mid-level"; note = "Solid instincts; the debriefs will close the gaps."; }
+    else { rank = "Junior"; note = "Read the debriefs, then replay: the cases are designed to teach the pattern."; }
+    document.getElementById("rank-title").textContent = "You rank as " + rank;
+    document.getElementById("rank-line").textContent = score + " of " + total + " decisions matched the strongest move.";
+    document.getElementById("rank-note").textContent = note;
+  }
 })();

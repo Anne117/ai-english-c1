@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My rank{% endblock %}
+{% block content %}
+<article class="lesson">
+  <a class="back" href="/game">← All rounds</a>
+  <p class="eyebrow">Interview game · result</p>
+  <h1 id="rank-title">Your rank</h1>
+  <p class="lead" id="rank-line">Complete the rounds to see your result.</p>
+
+  <div class="rank-box">
+    <div class="rank-score"><b id="rank-score">0</b><span id="rank-total">of 8</span></div>
+    <div>
+      <div class="bar"><span id="rank-bar"></span></div>
+      <p class="rank-note" id="rank-note"></p>
+    </div>
+  </div>
+
+  <section class="block">
+    <h2>Round by round</h2>
+    <ul class="result-list" id="result-list"></ul>
+  </section>
+
+  <div class="actions">
+    <a class="primary btn-link" href="/game/{{ first_id }}">Play again</a>
+    <a class="ghost" href="/">Back to the course</a>
+  </div>
+</article>
+<script id="cases-data" type="application/json">{{ cases|tojson }}</script>
+{% endblock %}

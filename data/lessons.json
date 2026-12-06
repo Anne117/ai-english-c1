@@ -13,36 +13,172 @@
       "The operational model changes too. You cannot ssh into ten thousand devices to roll back a bad model, so releases must be staged, signed and observable. Telemetry has to answer questions the device cannot: was the input distribution the one we trained for, or has the sensor drifted? In practice, edge AI is less about squeezing a model and more about designing a system that fails safely when the world stops matching the training set."
     ],
     "glossary": [
-      {"term": "latency budget", "meaning": "the maximum time a request may take before the system fails its contract", "collocation": "stay within the latency budget", "example": "The perception model has a 30 ms latency budget on the target SoC."},
-      {"term": "backhaul", "meaning": "the network link between edge sites and the core network", "collocation": "congested backhaul", "example": "Intermittent backhaul makes cloud-only inference unreliable."},
-      {"term": "power envelope", "meaning": "the amount of power a device can dissipate", "collocation": "exceed the power envelope", "example": "Sustained inference pushes the device beyond its thermal envelope."},
-      {"term": "quantisation", "meaning": "reducing numeric precision of weights and activations", "collocation": "post-training quantisation", "example": "INT8 quantisation halved memory use with a 0.4-point accuracy drop."},
-      {"term": "staged rollout", "meaning": "releasing to a small share of devices before the fleet", "collocation": "a staged rollout with automatic rollback", "example": "We use a staged rollout: one percent, then ten, then everything."},
-      {"term": "distribution shift", "meaning": "input data drifting away from the training distribution", "collocation": "detect distribution shift", "example": "Telemetry flagged a distribution shift after the lens was replaced."}
+      {
+        "term": "latency budget",
+        "meaning": "the maximum time a request may take before the system fails its contract",
+        "collocation": "stay within the latency budget",
+        "example": "The perception model has a 30 ms latency budget on the target SoC."
+      },
+      {
+        "term": "backhaul",
+        "meaning": "the network link between edge sites and the core network",
+        "collocation": "congested backhaul",
+        "example": "Intermittent backhaul makes cloud-only inference unreliable."
+      },
+      {
+        "term": "power envelope",
+        "meaning": "the amount of power a device can dissipate",
+        "collocation": "exceed the power envelope",
+        "example": "Sustained inference pushes the device beyond its thermal envelope."
+      },
+      {
+        "term": "quantisation",
+        "meaning": "reducing numeric precision of weights and activations",
+        "collocation": "post-training quantisation",
+        "example": "INT8 quantisation halved memory use with a 0.4-point accuracy drop."
+      },
+      {
+        "term": "staged rollout",
+        "meaning": "releasing to a small share of devices before the fleet",
+        "collocation": "a staged rollout with automatic rollback",
+        "example": "We use a staged rollout: one percent, then ten, then everything."
+      },
+      {
+        "term": "distribution shift",
+        "meaning": "input data drifting away from the training distribution",
+        "collocation": "detect distribution shift",
+        "example": "Telemetry flagged a distribution shift after the lens was replaced."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why do teams often prefer edge inference for safety-critical functions?", "options": ["It always produces more accurate predictions", "It bounds latency and removes dependence on the backhaul", "It eliminates the need for monitoring", "It removes the need to quantise models"], "answer": 1, "explanation": "The text stresses predictability and independence from network conditions, not accuracy."},
-      {"id": "q2", "question": "What does the author mean by trading peak throughput for bounded latency?", "options": ["Accepting lower maximum capacity in exchange for predictable response times", "Replacing GPUs with CPUs to save money", "Increasing batch size to improve efficiency", "Moving training to the edge"], "answer": 0, "explanation": "Edge devices process less in total but respond within a known time window."},
-      {"id": "q3", "question": "Which constraint is NOT mentioned as typical for edge devices?", "options": ["Limited memory bandwidth", "Unreliable cooling", "A power envelope measured in watts", "Lack of any network connectivity"], "answer": 3, "explanation": "Connectivity exists; the point is that it may be slow or intermittent."},
-      {"id": "q4", "question": "What is the main operational challenge of a large fleet?", "options": ["Training larger models", "Rolling back a bad release without direct access to each device", "Choosing a programming language", "Hiring enough data scientists"], "answer": 1, "explanation": "You cannot manually fix thousands of devices, so releases must be staged and reversible."},
-      {"id": "q5", "question": "The phrase 'fails safely when the world stops matching the training set' implies that…", "options": ["the model should shut down permanently", "the system should detect unfamiliar inputs and degrade gracefully", "training data is unnecessary", "the device should retrain itself unsupervised"], "answer": 1, "explanation": "Safe failure means detecting drift and handling it predictably, not silently mispredicting."}
+      {
+        "id": "q1",
+        "question": "Why do teams often prefer edge inference for safety-critical functions?",
+        "options": [
+          "It always produces more accurate predictions",
+          "It bounds latency and removes dependence on the backhaul",
+          "It eliminates the need for monitoring",
+          "It removes the need to quantise models"
+        ],
+        "answer": 1,
+        "explanation": "The text stresses predictability and independence from network conditions, not accuracy."
+      },
+      {
+        "id": "q2",
+        "question": "What does the author mean by trading peak throughput for bounded latency?",
+        "options": [
+          "Accepting lower maximum capacity in exchange for predictable response times",
+          "Replacing GPUs with CPUs to save money",
+          "Increasing batch size to improve efficiency",
+          "Moving training to the edge"
+        ],
+        "answer": 0,
+        "explanation": "Edge devices process less in total but respond within a known time window."
+      },
+      {
+        "id": "q3",
+        "question": "Which constraint is NOT mentioned as typical for edge devices?",
+        "options": [
+          "Limited memory bandwidth",
+          "Unreliable cooling",
+          "A power envelope measured in watts",
+          "Lack of any network connectivity"
+        ],
+        "answer": 3,
+        "explanation": "Connectivity exists; the point is that it may be slow or intermittent."
+      },
+      {
+        "id": "q4",
+        "question": "What is the main operational challenge of a large fleet?",
+        "options": [
+          "Training larger models",
+          "Rolling back a bad release without direct access to each device",
+          "Choosing a programming language",
+          "Hiring enough data scientists"
+        ],
+        "answer": 1,
+        "explanation": "You cannot manually fix thousands of devices, so releases must be staged and reversible."
+      },
+      {
+        "id": "q5",
+        "question": "The phrase 'fails safely when the world stops matching the training set' implies that…",
+        "options": [
+          "the model should shut down permanently",
+          "the system should detect unfamiliar inputs and degrade gracefully",
+          "training data is unnecessary",
+          "the device should retrain itself unsupervised"
+        ],
+        "answer": 1,
+        "explanation": "Safe failure means detecting drift and handling it predictably, not silently mispredicting."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "The team had to ___ the model to INT8 to fit the device's memory budget.", "answer": "quantise", "hint": "reduce numeric precision", "explanation": "Quantise (US: quantize) is the standard verb."},
-      {"id": "c2", "sentence": "A congested ___ made cloud inference unreliable at the plant.", "answer": "backhaul", "hint": "link between edge and core", "explanation": "Backhaul is the network path from edge sites to the core."},
-      {"id": "c3", "sentence": "We detected a distribution ___ after the sensor was replaced.", "answer": "shift", "hint": "inputs no longer match training data", "explanation": "Distribution shift."},
-      {"id": "c4", "sentence": "The new build was released through a ___ rollout: one percent, then ten.", "answer": "staged", "hint": "in stages", "explanation": "Staged rollout limits blast radius."},
-      {"id": "c5", "sentence": "Sustained inference pushed the chip beyond its thermal ___.", "answer": "envelope", "hint": "allowed range", "explanation": "Power/thermal envelope."}
+      {
+        "id": "c1",
+        "sentence": "The team had to ___ the model to INT8 to fit the device's memory budget.",
+        "answer": "quantise",
+        "hint": "reduce numeric precision",
+        "explanation": "Quantise (US: quantize) is the standard verb."
+      },
+      {
+        "id": "c2",
+        "sentence": "A congested ___ made cloud inference unreliable at the plant.",
+        "answer": "backhaul",
+        "hint": "link between edge and core",
+        "explanation": "Backhaul is the network path from edge sites to the core."
+      },
+      {
+        "id": "c3",
+        "sentence": "We detected a distribution ___ after the sensor was replaced.",
+        "answer": "shift",
+        "hint": "inputs no longer match training data",
+        "explanation": "Distribution shift."
+      },
+      {
+        "id": "c4",
+        "sentence": "The new build was released through a ___ rollout: one percent, then ten.",
+        "answer": "staged",
+        "hint": "in stages",
+        "explanation": "Staged rollout limits blast radius."
+      },
+      {
+        "id": "c5",
+        "sentence": "Sustained inference pushed the chip beyond its thermal ___.",
+        "answer": "envelope",
+        "hint": "allowed range",
+        "explanation": "Power/thermal envelope."
+      }
     ],
     "production": [
-      {"task": "Rewrite for an executive: 'We quantised the model to INT8 and moved inference to the edge, which reduced p95 latency from 240 ms to 35 ms at the cost of 0.4 accuracy points.'", "model": "We moved inference onto the device and cut typical worst-case latency from 240 ms to 35 ms. The trade-off is a 0.4-point drop in accuracy."},
-      {"task": "Write two sentences explaining why a staged rollout matters for a fleet of 10,000 devices.", "model": "A staged rollout limits the blast radius of a faulty model to a small share of the fleet. It also gives telemetry time to reveal distribution shift before every device is affected."}
+      {
+        "task": "Rewrite for an executive: 'We quantised the model to INT8 and moved inference to the edge, which reduced p95 latency from 240 ms to 35 ms at the cost of 0.4 accuracy points.'",
+        "model": "We moved inference onto the device and cut typical worst-case latency from 240 ms to 35 ms. The trade-off is a 0.4-point drop in accuracy."
+      },
+      {
+        "task": "Write two sentences explaining why a staged rollout matters for a fleet of 10,000 devices.",
+        "model": "A staged rollout limits the blast radius of a faulty model to a small share of the fleet. It also gives telemetry time to reveal distribution shift before every device is affected."
+      }
     ],
     "speaking": [
       "Describe a system you know that would benefit from edge inference. What would you have to give up?",
       "Explain to a product manager why 'the model is 2% less accurate' may still be the right decision."
     ],
-    "takeaways": ["Edge AI trades throughput for predictable latency.", "Quantisation and distillation are the usual levers.", "Fleet operations — staged rollout, telemetry, rollback — matter as much as the model.", "Plan for distribution shift, not just accuracy."]
+    "takeaways": [
+      "Edge AI trades throughput for predictable latency.",
+      "Quantisation and distillation are the usual levers.",
+      "Fleet operations — staged rollout, telemetry, rollback — matter as much as the model.",
+      "Plan for distribution shift, not just accuracy."
+    ],
+    "stretch": [
+      {
+        "task": "Rewrite for a regulator, hedging appropriately: “Edge inference is safe because the model runs locally.”",
+        "model": "Local execution reduces exposure to network outages but does not by itself make the system safe; safety depends on fallback behaviour, monitoring and validated operating conditions."
+      },
+      {
+        "task": "Write one sentence that concedes a benefit of edge processing while challenging the claim that it always improves privacy.",
+        "model": "Edge processing can limit data transmission, yet it also distributes copies of the model and of user inputs across devices that are harder to audit and patch."
+      }
+    ]
   },
   {
     "id": "secrets-management",
@@ -58,36 +194,172 @@
       "The hard part is identity. If a pod can obtain any secret by presenting a namespace name, the vault is decoration. Strong setups bind the workload to a platform identity — a service account, a SPIFFE ID, a cloud role — and enforce authorisation per path. They also log reads, because the question after an incident is rarely 'was the vault encrypted' but 'which workload read the provider key at 03:14, and why'."
     ],
     "glossary": [
-      {"term": "lease", "meaning": "a time-limited grant of access to a secret", "collocation": "renew the lease", "example": "The token is issued as a 15-minute lease."},
-      {"term": "workload identity", "meaning": "a verifiable identity assigned to a running service", "collocation": "bind to workload identity", "example": "We bind each deployment to its Kubernetes service account."},
-      {"term": "rotation", "meaning": "replacing a credential on a schedule or on demand", "collocation": "automated rotation", "example": "Rotation happens every 24 hours without downtime."},
-      {"term": "revocation", "meaning": "invalidating a credential before it expires", "collocation": "immediate revocation", "example": "Revocation propagates within seconds."},
-      {"term": "least privilege", "meaning": "granting only the permissions required for the task", "collocation": "apply least privilege", "example": "The inference service can read one prefix, not the whole bucket."},
-      {"term": "secret sprawl", "meaning": "uncontrolled duplication of credentials across systems", "collocation": "reduce secret sprawl", "example": "A vault cut secret sprawl from hundreds of copies to a single path."}
+      {
+        "term": "lease",
+        "meaning": "a time-limited grant of access to a secret",
+        "collocation": "renew the lease",
+        "example": "The token is issued as a 15-minute lease."
+      },
+      {
+        "term": "workload identity",
+        "meaning": "a verifiable identity assigned to a running service",
+        "collocation": "bind to workload identity",
+        "example": "We bind each deployment to its Kubernetes service account."
+      },
+      {
+        "term": "rotation",
+        "meaning": "replacing a credential on a schedule or on demand",
+        "collocation": "automated rotation",
+        "example": "Rotation happens every 24 hours without downtime."
+      },
+      {
+        "term": "revocation",
+        "meaning": "invalidating a credential before it expires",
+        "collocation": "immediate revocation",
+        "example": "Revocation propagates within seconds."
+      },
+      {
+        "term": "least privilege",
+        "meaning": "granting only the permissions required for the task",
+        "collocation": "apply least privilege",
+        "example": "The inference service can read one prefix, not the whole bucket."
+      },
+      {
+        "term": "secret sprawl",
+        "meaning": "uncontrolled duplication of credentials across systems",
+        "collocation": "reduce secret sprawl",
+        "example": "A vault cut secret sprawl from hundreds of copies to a single path."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why are secrets baked into container images a bad practice?", "options": ["They slow down the build", "They are copied to every node and cannot be rotated without a rebuild", "They are always encrypted", "They expire too quickly"], "answer": 1, "explanation": "Image layers are copied and cached; rotation requires rebuilding."},
-      {"id": "q2", "question": "What is the key benefit of short-lived leases?", "options": ["They reduce storage costs", "They make rotation routine and revocation immediate", "They remove the need for authentication", "They allow anonymous access"], "answer": 1, "explanation": "A credential that expires on its own changes the operational model."},
-      {"id": "q3", "question": "What makes a vault ineffective?", "options": ["Encryption at rest", "Audit logging", "Weak workload identity that any pod can spoof", "Automatic rotation"], "answer": 2, "explanation": "Without strong identity binding, authorisation is meaningless."},
-      {"id": "q4", "question": "According to the text, what question matters most after an incident?", "options": ["Whether the vault used AES-256", "Which workload read which secret and when", "How large the cluster is", "Which cloud provider is used"], "answer": 1, "explanation": "Audit trails answer who read what, when."},
-      {"id": "q5", "question": "'Secret sprawl' refers to…", "options": ["a vulnerability in TLS", "credentials duplicated across many places", "a slow secret store", "encrypted backups"], "answer": 1, "explanation": "Sprawl is uncontrolled duplication, which widens the attack surface."}
+      {
+        "id": "q1",
+        "question": "Why are secrets baked into container images a bad practice?",
+        "options": [
+          "They slow down the build",
+          "They are copied to every node and cannot be rotated without a rebuild",
+          "They are always encrypted",
+          "They expire too quickly"
+        ],
+        "answer": 1,
+        "explanation": "Image layers are copied and cached; rotation requires rebuilding."
+      },
+      {
+        "id": "q2",
+        "question": "What is the key benefit of short-lived leases?",
+        "options": [
+          "They reduce storage costs",
+          "They make rotation routine and revocation immediate",
+          "They remove the need for authentication",
+          "They allow anonymous access"
+        ],
+        "answer": 1,
+        "explanation": "A credential that expires on its own changes the operational model."
+      },
+      {
+        "id": "q3",
+        "question": "What makes a vault ineffective?",
+        "options": [
+          "Encryption at rest",
+          "Audit logging",
+          "Weak workload identity that any pod can spoof",
+          "Automatic rotation"
+        ],
+        "answer": 2,
+        "explanation": "Without strong identity binding, authorisation is meaningless."
+      },
+      {
+        "id": "q4",
+        "question": "According to the text, what question matters most after an incident?",
+        "options": [
+          "Whether the vault used AES-256",
+          "Which workload read which secret and when",
+          "How large the cluster is",
+          "Which cloud provider is used"
+        ],
+        "answer": 1,
+        "explanation": "Audit trails answer who read what, when."
+      },
+      {
+        "id": "q5",
+        "question": "'Secret sprawl' refers to…",
+        "options": [
+          "a vulnerability in TLS",
+          "credentials duplicated across many places",
+          "a slow secret store",
+          "encrypted backups"
+        ],
+        "answer": 1,
+        "explanation": "Sprawl is uncontrolled duplication, which widens the attack surface."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "The workload authenticates with a service account and receives a short-lived ___.", "answer": "lease", "hint": "time-limited grant", "explanation": "Lease."},
-      {"id": "c2", "sentence": "Automatic ___ replaced credentials every 24 hours without downtime.", "answer": "rotation", "hint": "replacing credentials", "explanation": "Rotation."},
-      {"id": "c3", "sentence": "Apply least ___ : the service should read one prefix, not the bucket.", "answer": "privilege", "hint": "minimal permissions", "explanation": "Least privilege."},
-      {"id": "c4", "sentence": "Immediate ___ ensures a compromised token stops working at once.", "answer": "revocation", "hint": "invalidating a credential", "explanation": "Revocation."},
-      {"id": "c5", "sentence": "Binding a pod to a SPIFFE ID is a form of workload ___.", "answer": "identity", "hint": "who the workload is", "explanation": "Workload identity."}
+      {
+        "id": "c1",
+        "sentence": "The workload authenticates with a service account and receives a short-lived ___.",
+        "answer": "lease",
+        "hint": "time-limited grant",
+        "explanation": "Lease."
+      },
+      {
+        "id": "c2",
+        "sentence": "Automatic ___ replaced credentials every 24 hours without downtime.",
+        "answer": "rotation",
+        "hint": "replacing credentials",
+        "explanation": "Rotation."
+      },
+      {
+        "id": "c3",
+        "sentence": "Apply least ___ : the service should read one prefix, not the bucket.",
+        "answer": "privilege",
+        "hint": "minimal permissions",
+        "explanation": "Least privilege."
+      },
+      {
+        "id": "c4",
+        "sentence": "Immediate ___ ensures a compromised token stops working at once.",
+        "answer": "revocation",
+        "hint": "invalidating a credential",
+        "explanation": "Revocation."
+      },
+      {
+        "id": "c5",
+        "sentence": "Binding a pod to a SPIFFE ID is a form of workload ___.",
+        "answer": "identity",
+        "hint": "who the workload is",
+        "explanation": "Workload identity."
+      }
     ],
     "production": [
-      {"task": "Rewrite for a non-specialist: 'We replaced static env-var credentials with vault-issued leases bound to workload identity, cutting secret sprawl and enabling automated rotation.'", "model": "Services no longer carry permanent passwords. They receive short-lived credentials tied to their identity, which are rotated automatically and can be revoked instantly."},
-      {"task": "Write a one-sentence justification for audit logging of secret reads.", "model": "Audit logs let us reconstruct which workload accessed which credential during an incident, which is the difference between a hypothesis and an answer."}
+      {
+        "task": "Rewrite for a non-specialist: 'We replaced static env-var credentials with vault-issued leases bound to workload identity, cutting secret sprawl and enabling automated rotation.'",
+        "model": "Services no longer carry permanent passwords. They receive short-lived credentials tied to their identity, which are rotated automatically and can be revoked instantly."
+      },
+      {
+        "task": "Write a one-sentence justification for audit logging of secret reads.",
+        "model": "Audit logs let us reconstruct which workload accessed which credential during an incident, which is the difference between a hypothesis and an answer."
+      }
     ],
     "speaking": [
       "Walk through how a secret would travel from a vault to a running inference service.",
       "What would you change first in a team that stores provider API keys in environment variables?"
     ],
-    "takeaways": ["Short-lived leases beat static secrets.", "Identity binding is what makes a vault meaningful.", "Rotation and revocation must be routine.", "Audit logs answer the post-incident questions."]
+    "takeaways": [
+      "Short-lived leases beat static secrets.",
+      "Identity binding is what makes a vault meaningful.",
+      "Rotation and revocation must be routine.",
+      "Audit logs answer the post-incident questions."
+    ],
+    "stretch": [
+      {
+        "task": "Rewrite without blaming anyone: “The team left a key in the notebook.”",
+        "model": "A provider key was committed to a shared notebook; it has been rotated, removed from history, and secret scanning is being added to prevent recurrence."
+      },
+      {
+        "task": "Express the trade-off between developer convenience and short lease lifetimes in one balanced sentence.",
+        "model": "Shorter leases reduce exposure, though they demand robust workload identity and a reliable refresh path, or engineers will route around them."
+      }
+    ]
   },
   {
     "id": "efficient-inference",
@@ -103,36 +375,172 @@
       "Scalability is not only a throughput question. A service has an objective — a p95 latency target, an error budget, a cost per thousand tokens — and every optimisation should be judged against it. Doubling batch size may improve tokens per second while pushing tail latency beyond the objective; the configuration that maximises throughput is frequently not the one that satisfies the contract."
     ],
     "glossary": [
-      {"term": "continuous batching", "meaning": "adding new requests to a batch at each decoding step", "collocation": "continuous batching scheduler", "example": "Continuous batching kept GPU utilisation above 80%."},
-      {"term": "KV cache", "meaning": "stored key/value tensors that avoid recomputing attention", "collocation": "KV cache memory", "example": "Long contexts dominate KV cache usage."},
-      {"term": "tail latency", "meaning": "latency at a high percentile, such as p95 or p99", "collocation": "tail latency regressed", "example": "Throughput rose, but p99 tail latency doubled."},
-      {"term": "error budget", "meaning": "the allowed amount of failure within an SLO", "collocation": "burn the error budget", "example": "The rollout burned 40% of the error budget in an hour."},
-      {"term": "prefix caching", "meaning": "reusing computation for shared prompt prefixes", "collocation": "enable prefix caching", "example": "Prefix caching cut time-to-first-token for system prompts."},
-      {"term": "preemption", "meaning": "interrupting a request to free resources", "collocation": "request preemption", "example": "Under memory pressure the scheduler preempts low-priority requests."}
+      {
+        "term": "continuous batching",
+        "meaning": "adding new requests to a batch at each decoding step",
+        "collocation": "continuous batching scheduler",
+        "example": "Continuous batching kept GPU utilisation above 80%."
+      },
+      {
+        "term": "KV cache",
+        "meaning": "stored key/value tensors that avoid recomputing attention",
+        "collocation": "KV cache memory",
+        "example": "Long contexts dominate KV cache usage."
+      },
+      {
+        "term": "tail latency",
+        "meaning": "latency at a high percentile, such as p95 or p99",
+        "collocation": "tail latency regressed",
+        "example": "Throughput rose, but p99 tail latency doubled."
+      },
+      {
+        "term": "error budget",
+        "meaning": "the allowed amount of failure within an SLO",
+        "collocation": "burn the error budget",
+        "example": "The rollout burned 40% of the error budget in an hour."
+      },
+      {
+        "term": "prefix caching",
+        "meaning": "reusing computation for shared prompt prefixes",
+        "collocation": "enable prefix caching",
+        "example": "Prefix caching cut time-to-first-token for system prompts."
+      },
+      {
+        "term": "preemption",
+        "meaning": "interrupting a request to free resources",
+        "collocation": "request preemption",
+        "example": "Under memory pressure the scheduler preempts low-priority requests."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "What problem does continuous batching solve?", "options": ["It reduces model size", "It keeps the device busy without waiting for the slowest request in a fixed batch", "It removes the need for a KV cache", "It guarantees zero latency"], "answer": 1, "explanation": "Requests join and leave the batch dynamically."},
-      {"id": "q2", "question": "Which resource does the text call the usual binding constraint?", "options": ["Disk IOPS", "Memory, especially the KV cache", "Network bandwidth", "CPU clock speed"], "answer": 1, "explanation": "KV cache growth limits batch size and context length."},
-      {"id": "q3", "question": "What is a downside of aggressive KV quantisation?", "options": ["It increases memory usage", "It can degrade output quality in ways benchmarks may miss", "It disables batching", "It requires retraining"], "answer": 1, "explanation": "Quality loss can be subtle and workload-dependent."},
-      {"id": "q4", "question": "Why can maximising throughput be the wrong objective?", "options": ["Throughput does not matter", "It can violate the latency SLO and burn the error budget", "It always increases cost", "It prevents caching"], "answer": 1, "explanation": "Larger batches raise tail latency, breaking the contract."},
-      {"id": "q5", "question": "Prefix caching is most effective when…", "options": ["every prompt is unique", "many prompts share the same prefix", "the model is quantised", "requests are batched offline"], "answer": 1, "explanation": "It reuses computation for shared prefixes."}
+      {
+        "id": "q1",
+        "question": "What problem does continuous batching solve?",
+        "options": [
+          "It reduces model size",
+          "It keeps the device busy without waiting for the slowest request in a fixed batch",
+          "It removes the need for a KV cache",
+          "It guarantees zero latency"
+        ],
+        "answer": 1,
+        "explanation": "Requests join and leave the batch dynamically."
+      },
+      {
+        "id": "q2",
+        "question": "Which resource does the text call the usual binding constraint?",
+        "options": [
+          "Disk IOPS",
+          "Memory, especially the KV cache",
+          "Network bandwidth",
+          "CPU clock speed"
+        ],
+        "answer": 1,
+        "explanation": "KV cache growth limits batch size and context length."
+      },
+      {
+        "id": "q3",
+        "question": "What is a downside of aggressive KV quantisation?",
+        "options": [
+          "It increases memory usage",
+          "It can degrade output quality in ways benchmarks may miss",
+          "It disables batching",
+          "It requires retraining"
+        ],
+        "answer": 1,
+        "explanation": "Quality loss can be subtle and workload-dependent."
+      },
+      {
+        "id": "q4",
+        "question": "Why can maximising throughput be the wrong objective?",
+        "options": [
+          "Throughput does not matter",
+          "It can violate the latency SLO and burn the error budget",
+          "It always increases cost",
+          "It prevents caching"
+        ],
+        "answer": 1,
+        "explanation": "Larger batches raise tail latency, breaking the contract."
+      },
+      {
+        "id": "q5",
+        "question": "Prefix caching is most effective when…",
+        "options": [
+          "every prompt is unique",
+          "many prompts share the same prefix",
+          "the model is quantised",
+          "requests are batched offline"
+        ],
+        "answer": 1,
+        "explanation": "It reuses computation for shared prefixes."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "Continuous ___ lets new requests join a running batch at every step.", "answer": "batching", "hint": "grouping requests", "explanation": "Continuous batching."},
-      {"id": "c2", "sentence": "Long contexts grow the ___ cache and limit batch size.", "answer": "KV", "hint": "key/value", "explanation": "KV cache."},
-      {"id": "c3", "sentence": "The rollout burned half of the error ___ in one hour.", "answer": "budget", "hint": "allowed failure", "explanation": "Error budget."},
-      {"id": "c4", "sentence": "The scheduler may ___ low-priority requests when memory runs out.", "answer": "preempt", "hint": "interrupt to free resources", "explanation": "Preemption."},
-      {"id": "c5", "sentence": "Throughput improved, but p99 ___ latency doubled.", "answer": "tail", "hint": "high-percentile latency", "explanation": "Tail latency."}
+      {
+        "id": "c1",
+        "sentence": "Continuous ___ lets new requests join a running batch at every step.",
+        "answer": "batching",
+        "hint": "grouping requests",
+        "explanation": "Continuous batching."
+      },
+      {
+        "id": "c2",
+        "sentence": "Long contexts grow the ___ cache and limit batch size.",
+        "answer": "KV",
+        "hint": "key/value",
+        "explanation": "KV cache."
+      },
+      {
+        "id": "c3",
+        "sentence": "The rollout burned half of the error ___ in one hour.",
+        "answer": "budget",
+        "hint": "allowed failure",
+        "explanation": "Error budget."
+      },
+      {
+        "id": "c4",
+        "sentence": "The scheduler may ___ low-priority requests when memory runs out.",
+        "answer": "preempt",
+        "hint": "interrupt to free resources",
+        "explanation": "Preemption."
+      },
+      {
+        "id": "c5",
+        "sentence": "Throughput improved, but p99 ___ latency doubled.",
+        "answer": "tail",
+        "hint": "high-percentile latency",
+        "explanation": "Tail latency."
+      }
     ],
     "production": [
-      {"task": "Rewrite for a status update: 'We enabled continuous batching and prefix caching; throughput rose 2.3x while p95 stayed within the 800 ms SLO.'", "model": "Two serving changes more than doubled throughput, and the 95th-percentile latency stayed inside our 800 ms target."},
-      {"task": "Explain in two sentences why the fastest configuration may fail the SLO.", "model": "Maximising throughput usually means larger batches, which make requests wait for their neighbours. The resulting tail latency can exceed the objective even though average tokens per second look excellent."}
+      {
+        "task": "Rewrite for a status update: 'We enabled continuous batching and prefix caching; throughput rose 2.3x while p95 stayed within the 800 ms SLO.'",
+        "model": "Two serving changes more than doubled throughput, and the 95th-percentile latency stayed inside our 800 ms target."
+      },
+      {
+        "task": "Explain in two sentences why the fastest configuration may fail the SLO.",
+        "model": "Maximising throughput usually means larger batches, which make requests wait for their neighbours. The resulting tail latency can exceed the objective even though average tokens per second look excellent."
+      }
     ],
     "speaking": [
       "How would you decide between a larger batch and a tighter latency target?",
       "Describe a serving metric that looks good but hides a user-facing problem."
     ],
-    "takeaways": ["Utilisation and latency pull in opposite directions.", "KV cache is usually the limiting resource.", "Judge every optimisation against the SLO, not throughput alone.", "Caching helps only when workloads share structure."]
+    "takeaways": [
+      "Utilisation and latency pull in opposite directions.",
+      "KV cache is usually the limiting resource.",
+      "Judge every optimisation against the SLO, not throughput alone.",
+      "Caching helps only when workloads share structure."
+    ],
+    "stretch": [
+      {
+        "task": "Rewrite with a concession: “Batching is always the right optimisation.”",
+        "model": "Batching usually improves utilisation, but it can violate tail-latency objectives when requests carry heterogeneous deadlines."
+      },
+      {
+        "task": "Hedge a claim about quantisation and quality.",
+        "model": "Quantisation often preserves quality within a small margin, although the loss tends to concentrate in rare or low-contrast inputs."
+      }
+    ]
   },
   {
     "id": "uncertainty",
@@ -148,36 +556,172 @@
       "Calibration is a separate question: does a model that says 0.9 turn out to be right about ninety percent of the time? A model can be accurate and badly calibrated, or calibrated and weak. Tools such as reliability diagrams and expected calibration error make the distinction visible. For decisions with asymmetric costs — a missed fraud versus a false alarm — calibration often matters more than raw accuracy, because the threshold is chosen on probabilities, not on labels."
     ],
     "glossary": [
-      {"term": "point estimate", "meaning": "a single value used to estimate an unknown quantity", "collocation": "report a point estimate", "example": "The point estimate was 84.5% with a wide interval."},
-      {"term": "confidence interval", "meaning": "a range that would contain the true value in most repeated samples", "collocation": "a 95% confidence interval", "example": "The interval spans 83.0–86.0%."},
-      {"term": "calibration", "meaning": "agreement between predicted probabilities and observed frequencies", "collocation": "poorly calibrated", "example": "The model is accurate but poorly calibrated at high confidence."},
-      {"term": "expected calibration error", "meaning": "average gap between confidence and accuracy across bins", "collocation": "ECE of 0.08", "example": "ECE dropped after temperature scaling."},
-      {"term": "annotator disagreement", "meaning": "difference between human labellers on the same item", "collocation": "inter-annotator agreement", "example": "Annotator disagreement limits the achievable ceiling."},
-      {"term": "asymmetric cost", "meaning": "when one kind of error is more expensive than another", "collocation": "asymmetric error costs", "example": "Missing a fraud costs more than a false alarm."}
+      {
+        "term": "point estimate",
+        "meaning": "a single value used to estimate an unknown quantity",
+        "collocation": "report a point estimate",
+        "example": "The point estimate was 84.5% with a wide interval."
+      },
+      {
+        "term": "confidence interval",
+        "meaning": "a range that would contain the true value in most repeated samples",
+        "collocation": "a 95% confidence interval",
+        "example": "The interval spans 83.0–86.0%."
+      },
+      {
+        "term": "calibration",
+        "meaning": "agreement between predicted probabilities and observed frequencies",
+        "collocation": "poorly calibrated",
+        "example": "The model is accurate but poorly calibrated at high confidence."
+      },
+      {
+        "term": "expected calibration error",
+        "meaning": "average gap between confidence and accuracy across bins",
+        "collocation": "ECE of 0.08",
+        "example": "ECE dropped after temperature scaling."
+      },
+      {
+        "term": "annotator disagreement",
+        "meaning": "difference between human labellers on the same item",
+        "collocation": "inter-annotator agreement",
+        "example": "Annotator disagreement limits the achievable ceiling."
+      },
+      {
+        "term": "asymmetric cost",
+        "meaning": "when one kind of error is more expensive than another",
+        "collocation": "asymmetric error costs",
+        "example": "Missing a fraud costs more than a false alarm."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why is a single accuracy figure insufficient?", "options": ["It is always wrong", "It is a point estimate without stated uncertainty", "It cannot be computed", "It ignores the training set"], "answer": 1, "explanation": "You need the interval and the source of uncertainty."},
-      {"id": "q2", "question": "Which uncertainty shrinks as the test set grows?", "options": ["Label uncertainty", "Sampling uncertainty", "Distributional uncertainty", "None of them"], "answer": 1, "explanation": "More samples narrow the sampling interval, not label noise."},
-      {"id": "q3", "question": "A model is accurate but poorly calibrated. What does that mean?", "options": ["Its predictions are usually wrong", "Its stated probabilities do not match observed frequencies", "It cannot be evaluated", "It has too many parameters"], "answer": 1, "explanation": "Calibration concerns probabilities, not just labels."},
-      {"id": "q4", "question": "When does calibration matter more than accuracy?", "options": ["When all errors cost the same", "When costs are asymmetric and a threshold must be chosen", "When the dataset is small", "When the model is linear"], "answer": 1, "explanation": "Threshold decisions rely on probabilities."},
-      {"id": "q5", "question": "Two systems differ by 0.8 points, and the interval is ±1.5 points. What is the honest conclusion?", "options": ["System A is clearly better", "The difference is within noise on this evidence", "Both are unusable", "The benchmark is invalid"], "answer": 1, "explanation": "The gap is smaller than the uncertainty."}
+      {
+        "id": "q1",
+        "question": "Why is a single accuracy figure insufficient?",
+        "options": [
+          "It is always wrong",
+          "It is a point estimate without stated uncertainty",
+          "It cannot be computed",
+          "It ignores the training set"
+        ],
+        "answer": 1,
+        "explanation": "You need the interval and the source of uncertainty."
+      },
+      {
+        "id": "q2",
+        "question": "Which uncertainty shrinks as the test set grows?",
+        "options": [
+          "Label uncertainty",
+          "Sampling uncertainty",
+          "Distributional uncertainty",
+          "None of them"
+        ],
+        "answer": 1,
+        "explanation": "More samples narrow the sampling interval, not label noise."
+      },
+      {
+        "id": "q3",
+        "question": "A model is accurate but poorly calibrated. What does that mean?",
+        "options": [
+          "Its predictions are usually wrong",
+          "Its stated probabilities do not match observed frequencies",
+          "It cannot be evaluated",
+          "It has too many parameters"
+        ],
+        "answer": 1,
+        "explanation": "Calibration concerns probabilities, not just labels."
+      },
+      {
+        "id": "q4",
+        "question": "When does calibration matter more than accuracy?",
+        "options": [
+          "When all errors cost the same",
+          "When costs are asymmetric and a threshold must be chosen",
+          "When the dataset is small",
+          "When the model is linear"
+        ],
+        "answer": 1,
+        "explanation": "Threshold decisions rely on probabilities."
+      },
+      {
+        "id": "q5",
+        "question": "Two systems differ by 0.8 points, and the interval is ±1.5 points. What is the honest conclusion?",
+        "options": [
+          "System A is clearly better",
+          "The difference is within noise on this evidence",
+          "Both are unusable",
+          "The benchmark is invalid"
+        ],
+        "answer": 1,
+        "explanation": "The gap is smaller than the uncertainty."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "The 95% confidence ___ spans roughly 83–86%.", "answer": "interval", "hint": "range", "explanation": "Confidence interval."},
-      {"id": "c2", "sentence": "___ uncertainty comes from finite test sets and shrinks with more data.", "answer": "Sampling", "hint": "finite sample", "explanation": "Sampling uncertainty."},
-      {"id": "c3", "sentence": "A reliability diagram reveals whether the model is ___.", "answer": "calibrated", "hint": "probabilities match reality", "explanation": "Calibration."},
-      {"id": "c4", "sentence": "Annotator ___ sets a ceiling on achievable accuracy.", "answer": "disagreement", "hint": "label noise", "explanation": "Annotator disagreement."},
-      {"id": "c5", "sentence": "With asymmetric costs, the decision ___ is chosen on probabilities.", "answer": "threshold", "hint": "cut-off", "explanation": "Threshold selection."}
+      {
+        "id": "c1",
+        "sentence": "The 95% confidence ___ spans roughly 83–86%.",
+        "answer": "interval",
+        "hint": "range",
+        "explanation": "Confidence interval."
+      },
+      {
+        "id": "c2",
+        "sentence": "___ uncertainty comes from finite test sets and shrinks with more data.",
+        "answer": "Sampling",
+        "hint": "finite sample",
+        "explanation": "Sampling uncertainty."
+      },
+      {
+        "id": "c3",
+        "sentence": "A reliability diagram reveals whether the model is ___.",
+        "answer": "calibrated",
+        "hint": "probabilities match reality",
+        "explanation": "Calibration."
+      },
+      {
+        "id": "c4",
+        "sentence": "Annotator ___ sets a ceiling on achievable accuracy.",
+        "answer": "disagreement",
+        "hint": "label noise",
+        "explanation": "Annotator disagreement."
+      },
+      {
+        "id": "c5",
+        "sentence": "With asymmetric costs, the decision ___ is chosen on probabilities.",
+        "answer": "threshold",
+        "hint": "cut-off",
+        "explanation": "Threshold selection."
+      }
     ],
     "production": [
-      {"task": "Rewrite honestly: 'Our model beats the baseline by 1.2 points (85.7% vs 84.5%).'", "model": "Our model scores 85.7% against a baseline of 84.5%. With a 95% interval of about ±1.5 points on this test set, the difference is suggestive but not conclusive."},
-      {"task": "Explain in two sentences why label uncertainty does not disappear with more data.", "model": "More examples reduce sampling noise, but if annotators disagree about the same kind of item, the disagreement is part of the target itself. Collecting more of the same ambiguous data reproduces the same ambiguity."}
+      {
+        "task": "Rewrite honestly: 'Our model beats the baseline by 1.2 points (85.7% vs 84.5%).'",
+        "model": "Our model scores 85.7% against a baseline of 84.5%. With a 95% interval of about ±1.5 points on this test set, the difference is suggestive but not conclusive."
+      },
+      {
+        "task": "Explain in two sentences why label uncertainty does not disappear with more data.",
+        "model": "More examples reduce sampling noise, but if annotators disagree about the same kind of item, the disagreement is part of the target itself. Collecting more of the same ambiguous data reproduces the same ambiguity."
+      }
     ],
     "speaking": [
       "How would you present a 1-point improvement to a sceptical reviewer?",
       "Give an example where a calibrated but less accurate model is the better product choice."
     ],
-    "takeaways": ["Report intervals, not just point estimates.", "Name the dominant source of uncertainty.", "Calibration is distinct from accuracy.", "Thresholds belong to costs, not to accuracy."]
+    "takeaways": [
+      "Report intervals, not just point estimates.",
+      "Name the dominant source of uncertainty.",
+      "Calibration is distinct from accuracy.",
+      "Thresholds belong to costs, not to accuracy."
+    ],
+    "stretch": [
+      {
+        "task": "Turn the point estimate into a claim with scope and uncertainty.",
+        "model": "On the 2026 internal benchmark, recall is 71% with a 95% interval of roughly ±3 points; this does not establish performance on the production population."
+      },
+      {
+        "task": "Write a sentence distinguishing “not significant” from “no effect”.",
+        "model": "The difference was not statistically significant, which means the evidence is inconclusive, not that the effect is absent."
+      }
+    ]
   },
   {
     "id": "llm-evaluation",
@@ -193,36 +737,172 @@
       "The most useful evaluations are boring: a fixed set of real user requests, labelled by the people who own the task, with a metric that reflects the decision the system supports. If the output feeds a retrieval pipeline, measure whether the right document appears. If it drafts replies, measure edit distance after human correction. Benchmarks tell you what a model can do in general; a task evaluation tells you whether this product works."
     ],
     "glossary": [
-      {"term": "contamination", "meaning": "test data appearing in training data", "collocation": "benchmark contamination", "example": "Contamination inflated the reported score."},
-      {"term": "LLM-as-judge", "meaning": "using a model to score another model's output", "collocation": "judge prompt", "example": "An LLM-as-judge ranked the variants."},
-      {"term": "human evaluation", "meaning": "structured assessment by people who own the task", "collocation": "pairwise human evaluation", "example": "Human evaluation disagreed with the automatic score."},
-      {"term": "inter-rater agreement", "meaning": "how often independent raters agree", "collocation": "measure inter-rater agreement", "example": "Agreement was high on correctness, low on style."},
-      {"term": "task-specific metric", "meaning": "a measure tied to the product decision", "collocation": "define a task-specific metric", "example": "Edit distance after correction is our task metric."},
-      {"term": "saturation", "meaning": "a benchmark becoming too easy to discriminate", "collocation": "benchmark saturation", "example": "The test saturated once scores passed 95%."}
+      {
+        "term": "contamination",
+        "meaning": "test data appearing in training data",
+        "collocation": "benchmark contamination",
+        "example": "Contamination inflated the reported score."
+      },
+      {
+        "term": "LLM-as-judge",
+        "meaning": "using a model to score another model's output",
+        "collocation": "judge prompt",
+        "example": "An LLM-as-judge ranked the variants."
+      },
+      {
+        "term": "human evaluation",
+        "meaning": "structured assessment by people who own the task",
+        "collocation": "pairwise human evaluation",
+        "example": "Human evaluation disagreed with the automatic score."
+      },
+      {
+        "term": "inter-rater agreement",
+        "meaning": "how often independent raters agree",
+        "collocation": "measure inter-rater agreement",
+        "example": "Agreement was high on correctness, low on style."
+      },
+      {
+        "term": "task-specific metric",
+        "meaning": "a measure tied to the product decision",
+        "collocation": "define a task-specific metric",
+        "example": "Edit distance after correction is our task metric."
+      },
+      {
+        "term": "saturation",
+        "meaning": "a benchmark becoming too easy to discriminate",
+        "collocation": "benchmark saturation",
+        "example": "The test saturated once scores passed 95%."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why do public benchmarks lose value over time?", "options": ["They become too expensive", "They leak into training data and stop measuring capability", "They are always translated", "They require human evaluation"], "answer": 1, "explanation": "Contamination and overfitting to the benchmark."},
-      {"id": "q2", "question": "What is a known weakness of LLM-as-judge?", "options": ["It cannot read text", "It may prefer longer or more fluent answers regardless of correctness", "It is always slower than humans", "It requires labelled data"], "answer": 1, "explanation": "Judges have stylistic biases."},
-      {"id": "q3", "question": "What makes a task evaluation useful?", "options": ["It uses the largest possible model", "It uses real requests labelled by task owners and a decision-relevant metric", "It reports only accuracy", "It avoids human judgement"], "answer": 1, "explanation": "Relevance to the product decision is the point."},
-      {"id": "q4", "question": "What does benchmark saturation mean?", "options": ["The test set is full", "Scores are so high that the benchmark no longer discriminates", "The model is overfit", "The data is encrypted"], "answer": 1, "explanation": "When everyone scores near the ceiling, ranking loses meaning."},
-      {"id": "q5", "question": "Why pair automated scores with human evaluation?", "options": ["To increase cost", "To check that the automatic metric tracks what people actually value", "To replace the metric", "To satisfy regulators only"], "answer": 1, "explanation": "Agreement between the two is the evidence."}
+      {
+        "id": "q1",
+        "question": "Why do public benchmarks lose value over time?",
+        "options": [
+          "They become too expensive",
+          "They leak into training data and stop measuring capability",
+          "They are always translated",
+          "They require human evaluation"
+        ],
+        "answer": 1,
+        "explanation": "Contamination and overfitting to the benchmark."
+      },
+      {
+        "id": "q2",
+        "question": "What is a known weakness of LLM-as-judge?",
+        "options": [
+          "It cannot read text",
+          "It may prefer longer or more fluent answers regardless of correctness",
+          "It is always slower than humans",
+          "It requires labelled data"
+        ],
+        "answer": 1,
+        "explanation": "Judges have stylistic biases."
+      },
+      {
+        "id": "q3",
+        "question": "What makes a task evaluation useful?",
+        "options": [
+          "It uses the largest possible model",
+          "It uses real requests labelled by task owners and a decision-relevant metric",
+          "It reports only accuracy",
+          "It avoids human judgement"
+        ],
+        "answer": 1,
+        "explanation": "Relevance to the product decision is the point."
+      },
+      {
+        "id": "q4",
+        "question": "What does benchmark saturation mean?",
+        "options": [
+          "The test set is full",
+          "Scores are so high that the benchmark no longer discriminates",
+          "The model is overfit",
+          "The data is encrypted"
+        ],
+        "answer": 1,
+        "explanation": "When everyone scores near the ceiling, ranking loses meaning."
+      },
+      {
+        "id": "q5",
+        "question": "Why pair automated scores with human evaluation?",
+        "options": [
+          "To increase cost",
+          "To check that the automatic metric tracks what people actually value",
+          "To replace the metric",
+          "To satisfy regulators only"
+        ],
+        "answer": 1,
+        "explanation": "Agreement between the two is the evidence."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "Benchmark ___ occurs when test items appear in training data.", "answer": "contamination", "hint": "leakage", "explanation": "Contamination."},
-      {"id": "c2", "sentence": "An LLM-as-___ scores one model's output with another model.", "answer": "judge", "hint": "evaluator", "explanation": "LLM-as-judge."},
-      {"id": "c3", "sentence": "We measured inter-rater ___ between two annotators.", "answer": "agreement", "hint": "consistency", "explanation": "Inter-rater agreement."},
-      {"id": "c4", "sentence": "Once scores passed 95%, the benchmark reached ___.", "answer": "saturation", "hint": "no headroom", "explanation": "Saturation."},
-      {"id": "c5", "sentence": "Edit ___ after human correction is our task-specific metric.", "answer": "distance", "hint": "how much changed", "explanation": "Edit distance."}
+      {
+        "id": "c1",
+        "sentence": "Benchmark ___ occurs when test items appear in training data.",
+        "answer": "contamination",
+        "hint": "leakage",
+        "explanation": "Contamination."
+      },
+      {
+        "id": "c2",
+        "sentence": "An LLM-as-___ scores one model's output with another model.",
+        "answer": "judge",
+        "hint": "evaluator",
+        "explanation": "LLM-as-judge."
+      },
+      {
+        "id": "c3",
+        "sentence": "We measured inter-rater ___ between two annotators.",
+        "answer": "agreement",
+        "hint": "consistency",
+        "explanation": "Inter-rater agreement."
+      },
+      {
+        "id": "c4",
+        "sentence": "Once scores passed 95%, the benchmark reached ___.",
+        "answer": "saturation",
+        "hint": "no headroom",
+        "explanation": "Saturation."
+      },
+      {
+        "id": "c5",
+        "sentence": "Edit ___ after human correction is our task-specific metric.",
+        "answer": "distance",
+        "hint": "how much changed",
+        "explanation": "Edit distance."
+      }
     ],
     "production": [
-      {"task": "Rewrite for a product review: 'We score 91 on MMLU but users report irrelevant answers 20% of the time.'", "model": "The general benchmark looks strong, but one in five user requests returns an irrelevant answer. We need a task-level evaluation before treating the benchmark score as evidence of product quality."},
-      {"task": "Write two sentences on why a judge model should not be the only gate for release.", "model": "A judge model can rank variants, but it carries stylistic biases that may not match user value. Using it as the only gate risks shipping outputs that score well and read badly."}
+      {
+        "task": "Rewrite for a product review: 'We score 91 on MMLU but users report irrelevant answers 20% of the time.'",
+        "model": "The general benchmark looks strong, but one in five user requests returns an irrelevant answer. We need a task-level evaluation before treating the benchmark score as evidence of product quality."
+      },
+      {
+        "task": "Write two sentences on why a judge model should not be the only gate for release.",
+        "model": "A judge model can rank variants, but it carries stylistic biases that may not match user value. Using it as the only gate risks shipping outputs that score well and read badly."
+      }
     ],
     "speaking": [
       "Design a 200-example evaluation for a support assistant. What would you label, and how?",
       "How would you detect contamination without access to the training corpus?"
     ],
-    "takeaways": ["Benchmarks measure models, not products.", "Contamination erodes public scores.", "Judges need human calibration.", "The best metric reflects the decision the system supports."]
+    "takeaways": [
+      "Benchmarks measure models, not products.",
+      "Contamination erodes public scores.",
+      "Judges need human calibration.",
+      "The best metric reflects the decision the system supports."
+    ],
+    "stretch": [
+      {
+        "task": "Write a nuanced judgement about LLM-as-judge in one sentence.",
+        "model": "Model-based judges are useful for ranking variants at scale, provided their agreement with human raters is measured and their stylistic biases are controlled."
+      },
+      {
+        "task": "Concede the value of public benchmarks while limiting their scope.",
+        "model": "Public benchmarks remain useful for coarse capability comparisons, but they say little about performance on a specific task, population and cost structure."
+      }
+    ]
   },
   {
     "id": "ml-incident-response",
@@ -238,36 +918,172 @@
       "Rollback is a decision, not a reflex. If the previous model is still available and the regression is severe, reverting buys time. If the cause is upstream data, reverting changes nothing and may hide the real fault. Mature teams define trigger conditions in advance, keep the last known-good artefact immutable, and write a postmortem that separates detection time, diagnosis time and mitigation time — because those three numbers, not the outage duration alone, show where the process failed."
     ],
     "glossary": [
-      {"term": "incident commander", "meaning": "the person coordinating response and communication", "collocation": "appoint an incident commander", "example": "The incident commander owned the status updates."},
-      {"term": "last known-good", "meaning": "the most recent artefact known to behave correctly", "collocation": "roll back to last known-good", "example": "We reverted to the last known-good model within minutes."},
-      {"term": "blast radius", "meaning": "the scope of impact", "collocation": "limit the blast radius", "example": "Canary deployment limited the blast radius to 2% of traffic."},
-      {"term": "detection time", "meaning": "time from fault onset to alert", "collocation": "reduce detection time", "example": "Detection time was 40 minutes, longer than the SLO."},
-      {"term": "mitigation", "meaning": "an action that reduces impact before root cause is known", "collocation": "mitigate first, diagnose later", "example": "Mitigation preceded the root-cause analysis."},
-      {"term": "postmortem", "meaning": "a blameless review after an incident", "collocation": "blameless postmortem", "example": "The postmortem separated detection, diagnosis and mitigation."}
+      {
+        "term": "incident commander",
+        "meaning": "the person coordinating response and communication",
+        "collocation": "appoint an incident commander",
+        "example": "The incident commander owned the status updates."
+      },
+      {
+        "term": "last known-good",
+        "meaning": "the most recent artefact known to behave correctly",
+        "collocation": "roll back to last known-good",
+        "example": "We reverted to the last known-good model within minutes."
+      },
+      {
+        "term": "blast radius",
+        "meaning": "the scope of impact",
+        "collocation": "limit the blast radius",
+        "example": "Canary deployment limited the blast radius to 2% of traffic."
+      },
+      {
+        "term": "detection time",
+        "meaning": "time from fault onset to alert",
+        "collocation": "reduce detection time",
+        "example": "Detection time was 40 minutes, longer than the SLO."
+      },
+      {
+        "term": "mitigation",
+        "meaning": "an action that reduces impact before root cause is known",
+        "collocation": "mitigate first, diagnose later",
+        "example": "Mitigation preceded the root-cause analysis."
+      },
+      {
+        "term": "postmortem",
+        "meaning": "a blameless review after an incident",
+        "collocation": "blameless postmortem",
+        "example": "The postmortem separated detection, diagnosis and mitigation."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why are ML incidents easy to miss?", "options": ["Latency always rises", "The service looks healthy while prediction quality degrades", "Error rates spike immediately", "They only happen at night"], "answer": 1, "explanation": "The symptom is statistical, not infrastructural."},
-      {"id": "q2", "question": "Which axis should usually be ruled out first?", "options": ["Data", "Model", "Infrastructure", "Business requirements"], "answer": 2, "explanation": "Infrastructure issues are cheapest to check and often masquerade as model faults."},
-      {"id": "q3", "question": "When is rollback the wrong move?", "options": ["When the previous artefact is available", "When the cause is upstream data, so reverting changes nothing", "When the regression is severe", "When traffic is high"], "answer": 1, "explanation": "Reverting a model cannot fix a data fault."},
-      {"id": "q4", "question": "What three numbers should a postmortem separate?", "options": ["Cost, headcount, revenue", "Detection, diagnosis and mitigation time", "Latency, throughput, error rate", "Precision, recall, F1"], "answer": 1, "explanation": "They show where the process failed."},
-      {"id": "q5", "question": "The purpose of an immutable last known-good artefact is to…", "options": ["save storage", "make rollback fast and reliable", "improve accuracy", "reduce training cost"], "answer": 1, "explanation": "You need a trustworthy target to revert to."}
+      {
+        "id": "q1",
+        "question": "Why are ML incidents easy to miss?",
+        "options": [
+          "Latency always rises",
+          "The service looks healthy while prediction quality degrades",
+          "Error rates spike immediately",
+          "They only happen at night"
+        ],
+        "answer": 1,
+        "explanation": "The symptom is statistical, not infrastructural."
+      },
+      {
+        "id": "q2",
+        "question": "Which axis should usually be ruled out first?",
+        "options": [
+          "Data",
+          "Model",
+          "Infrastructure",
+          "Business requirements"
+        ],
+        "answer": 2,
+        "explanation": "Infrastructure issues are cheapest to check and often masquerade as model faults."
+      },
+      {
+        "id": "q3",
+        "question": "When is rollback the wrong move?",
+        "options": [
+          "When the previous artefact is available",
+          "When the cause is upstream data, so reverting changes nothing",
+          "When the regression is severe",
+          "When traffic is high"
+        ],
+        "answer": 1,
+        "explanation": "Reverting a model cannot fix a data fault."
+      },
+      {
+        "id": "q4",
+        "question": "What three numbers should a postmortem separate?",
+        "options": [
+          "Cost, headcount, revenue",
+          "Detection, diagnosis and mitigation time",
+          "Latency, throughput, error rate",
+          "Precision, recall, F1"
+        ],
+        "answer": 1,
+        "explanation": "They show where the process failed."
+      },
+      {
+        "id": "q5",
+        "question": "The purpose of an immutable last known-good artefact is to…",
+        "options": [
+          "save storage",
+          "make rollback fast and reliable",
+          "improve accuracy",
+          "reduce training cost"
+        ],
+        "answer": 1,
+        "explanation": "You need a trustworthy target to revert to."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "The incident ___ coordinated the response and updates.", "answer": "commander", "hint": "role", "explanation": "Incident commander."},
-      {"id": "c2", "sentence": "A canary deployment limited the blast ___ to two percent of traffic.", "answer": "radius", "hint": "scope of impact", "explanation": "Blast radius."},
-      {"id": "c3", "sentence": "We reverted to the last known-___ model within minutes.", "answer": "good", "hint": "verified working", "explanation": "Last known-good."},
-      {"id": "c4", "sentence": "Mitigate first, diagnose ___ : impact matters more than certainty.", "answer": "later", "hint": "afterwards", "explanation": "Mitigation precedes root cause."},
-      {"id": "c5", "sentence": "A blameless ___ separates detection, diagnosis and mitigation.", "answer": "postmortem", "hint": "review after incident", "explanation": "Postmortem."}
+      {
+        "id": "c1",
+        "sentence": "The incident ___ coordinated the response and updates.",
+        "answer": "commander",
+        "hint": "role",
+        "explanation": "Incident commander."
+      },
+      {
+        "id": "c2",
+        "sentence": "A canary deployment limited the blast ___ to two percent of traffic.",
+        "answer": "radius",
+        "hint": "scope of impact",
+        "explanation": "Blast radius."
+      },
+      {
+        "id": "c3",
+        "sentence": "We reverted to the last known-___ model within minutes.",
+        "answer": "good",
+        "hint": "verified working",
+        "explanation": "Last known-good."
+      },
+      {
+        "id": "c4",
+        "sentence": "Mitigate first, diagnose ___ : impact matters more than certainty.",
+        "answer": "later",
+        "hint": "afterwards",
+        "explanation": "Mitigation precedes root cause."
+      },
+      {
+        "id": "c5",
+        "sentence": "A blameless ___ separates detection, diagnosis and mitigation.",
+        "answer": "postmortem",
+        "hint": "review after incident",
+        "explanation": "Postmortem."
+      }
     ],
     "production": [
-      {"task": "Write a status update: 'Quality dropped 8 points after the deploy; latency normal; cause unknown; rollback in progress.'", "model": "Prediction quality has fallen by eight points since the last release. Latency and error rates are normal, and the cause is still unknown. We are rolling back to the last known-good model while we investigate."},
-      {"task": "Explain in two sentences why reverting cannot fix a data fault.", "model": "If the upstream features are wrong, the previous model will consume the same bad inputs and produce the same bad outputs. Rollback only helps when the regression lives in the artefact you deployed."}
+      {
+        "task": "Write a status update: 'Quality dropped 8 points after the deploy; latency normal; cause unknown; rollback in progress.'",
+        "model": "Prediction quality has fallen by eight points since the last release. Latency and error rates are normal, and the cause is still unknown. We are rolling back to the last known-good model while we investigate."
+      },
+      {
+        "task": "Explain in two sentences why reverting cannot fix a data fault.",
+        "model": "If the upstream features are wrong, the previous model will consume the same bad inputs and produce the same bad outputs. Rollback only helps when the regression lives in the artefact you deployed."
+      }
     ],
     "speaking": [
       "You see a 5% drop in click-through but no alerts. What do you do in the first hour?",
       "Describe a rollback trigger you would define in advance for a recommendation service."
     ],
-    "takeaways": ["ML incidents hide behind healthy infrastructure metrics.", "Rule out infrastructure before blaming the model.", "Rollback is a decision with conditions.", "Postmortems separate detection, diagnosis and mitigation."]
+    "takeaways": [
+      "ML incidents hide behind healthy infrastructure metrics.",
+      "Rule out infrastructure before blaming the model.",
+      "Rollback is a decision with conditions.",
+      "Postmortems separate detection, diagnosis and mitigation."
+    ],
+    "stretch": [
+      {
+        "task": "Rewrite the update for a customer-facing status page.",
+        "model": "Some recommendation results have been less relevant since 00:40 UTC. We have reverted to the previous model while we investigate; no data was lost."
+      },
+      {
+        "task": "Write a sentence separating correlation from causation in the incident timeline.",
+        "model": "The error spike coincided with the deploy, but the timeline alone does not establish causation; the feature-pipeline change remains a candidate."
+      }
+    ]
   },
   {
     "id": "data-contracts",
@@ -283,36 +1099,172 @@
       "Enforcement is the hard part. A contract that lives in a wiki is a wish. Useful implementations validate at ingestion, fail the pipeline loudly, and give the producer a clear signal that they have broken a consumer. The social side matters as much as the technical one: contracts are renegotiated, versioned and deprecated, and teams need a lightweight process for doing so without blocking each other."
     ],
     "glossary": [
-      {"term": "data contract", "meaning": "an agreed, enforceable description of data a producer supplies", "collocation": "publish a data contract", "example": "The contract pins schema, semantics and freshness."},
-      {"term": "freshness", "meaning": "how recent the data is when it arrives", "collocation": "freshness SLA", "example": "The freshness SLA is one hour."},
-      {"term": "null rate", "meaning": "share of missing values in a field", "collocation": "acceptable null rate", "example": "Null rate above 2% fails the check."},
-      {"term": "schema evolution", "meaning": "changing a schema without breaking consumers", "collocation": "backward-compatible schema evolution", "example": "Adding an optional field is safe evolution."},
-      {"term": "lineage", "meaning": "the path data takes from source to consumption", "collocation": "end-to-end lineage", "example": "Lineage showed which model consumed the broken table."},
-      {"term": "deprecation", "meaning": "phasing out a field or contract in a controlled way", "collocation": "deprecation window", "example": "We announced a two-quarter deprecation window."}
+      {
+        "term": "data contract",
+        "meaning": "an agreed, enforceable description of data a producer supplies",
+        "collocation": "publish a data contract",
+        "example": "The contract pins schema, semantics and freshness."
+      },
+      {
+        "term": "freshness",
+        "meaning": "how recent the data is when it arrives",
+        "collocation": "freshness SLA",
+        "example": "The freshness SLA is one hour."
+      },
+      {
+        "term": "null rate",
+        "meaning": "share of missing values in a field",
+        "collocation": "acceptable null rate",
+        "example": "Null rate above 2% fails the check."
+      },
+      {
+        "term": "schema evolution",
+        "meaning": "changing a schema without breaking consumers",
+        "collocation": "backward-compatible schema evolution",
+        "example": "Adding an optional field is safe evolution."
+      },
+      {
+        "term": "lineage",
+        "meaning": "the path data takes from source to consumption",
+        "collocation": "end-to-end lineage",
+        "example": "Lineage showed which model consumed the broken table."
+      },
+      {
+        "term": "deprecation",
+        "meaning": "phasing out a field or contract in a controlled way",
+        "collocation": "deprecation window",
+        "example": "We announced a two-quarter deprecation window."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "Why are data faults often discovered late?", "options": ["They crash the service immediately", "The model degrades silently instead of failing", "They are always logged", "They occur only at night"], "answer": 1, "explanation": "Silent degradation is the dangerous case."},
-      {"id": "q2", "question": "What does a data contract add beyond a schema?", "options": ["Faster queries", "Ownership, semantics, freshness and failure behaviour", "Encryption", "Compression"], "answer": 1, "explanation": "Contracts cover meaning and expectations, not just structure."},
-      {"id": "q3", "question": "Which failure would a schema check miss?", "options": ["A renamed column", "A field changing from gross to net revenue", "A removed table", "A type change from int to string"], "answer": 1, "explanation": "Semantic changes preserve structure."},
-      {"id": "q4", "question": "What makes a contract enforceable?", "options": ["Publishing it in a wiki", "Validating at ingestion and failing loudly", "Emailing the team", "Adding it to a slide deck"], "answer": 1, "explanation": "Enforcement must be automated."},
-      {"id": "q5", "question": "Why is deprecation part of a healthy contract process?", "options": ["It avoids all change", "It lets teams remove fields without breaking consumers unexpectedly", "It increases storage", "It replaces versioning"], "answer": 1, "explanation": "Controlled removal preserves trust."}
+      {
+        "id": "q1",
+        "question": "Why are data faults often discovered late?",
+        "options": [
+          "They crash the service immediately",
+          "The model degrades silently instead of failing",
+          "They are always logged",
+          "They occur only at night"
+        ],
+        "answer": 1,
+        "explanation": "Silent degradation is the dangerous case."
+      },
+      {
+        "id": "q2",
+        "question": "What does a data contract add beyond a schema?",
+        "options": [
+          "Faster queries",
+          "Ownership, semantics, freshness and failure behaviour",
+          "Encryption",
+          "Compression"
+        ],
+        "answer": 1,
+        "explanation": "Contracts cover meaning and expectations, not just structure."
+      },
+      {
+        "id": "q3",
+        "question": "Which failure would a schema check miss?",
+        "options": [
+          "A renamed column",
+          "A field changing from gross to net revenue",
+          "A removed table",
+          "A type change from int to string"
+        ],
+        "answer": 1,
+        "explanation": "Semantic changes preserve structure."
+      },
+      {
+        "id": "q4",
+        "question": "What makes a contract enforceable?",
+        "options": [
+          "Publishing it in a wiki",
+          "Validating at ingestion and failing loudly",
+          "Emailing the team",
+          "Adding it to a slide deck"
+        ],
+        "answer": 1,
+        "explanation": "Enforcement must be automated."
+      },
+      {
+        "id": "q5",
+        "question": "Why is deprecation part of a healthy contract process?",
+        "options": [
+          "It avoids all change",
+          "It lets teams remove fields without breaking consumers unexpectedly",
+          "It increases storage",
+          "It replaces versioning"
+        ],
+        "answer": 1,
+        "explanation": "Controlled removal preserves trust."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "The contract specifies ownership, semantics and ___ expectations.", "answer": "freshness", "hint": "how recent", "explanation": "Freshness SLA."},
-      {"id": "c2", "sentence": "A null ___ above two percent fails the check.", "answer": "rate", "hint": "share of missing values", "explanation": "Null rate."},
-      {"id": "c3", "sentence": "Adding an optional field is backward-compatible schema ___.", "answer": "evolution", "hint": "change over time", "explanation": "Schema evolution."},
-      {"id": "c4", "sentence": "End-to-end ___ showed which model consumed the broken table.", "answer": "lineage", "hint": "data path", "explanation": "Lineage."},
-      {"id": "c5", "sentence": "We announced a two-quarter ___ window before removing the field.", "answer": "deprecation", "hint": "phasing out", "explanation": "Deprecation window."}
+      {
+        "id": "c1",
+        "sentence": "The contract specifies ownership, semantics and ___ expectations.",
+        "answer": "freshness",
+        "hint": "how recent",
+        "explanation": "Freshness SLA."
+      },
+      {
+        "id": "c2",
+        "sentence": "A null ___ above two percent fails the check.",
+        "answer": "rate",
+        "hint": "share of missing values",
+        "explanation": "Null rate."
+      },
+      {
+        "id": "c3",
+        "sentence": "Adding an optional field is backward-compatible schema ___.",
+        "answer": "evolution",
+        "hint": "change over time",
+        "explanation": "Schema evolution."
+      },
+      {
+        "id": "c4",
+        "sentence": "End-to-end ___ showed which model consumed the broken table.",
+        "answer": "lineage",
+        "hint": "data path",
+        "explanation": "Lineage."
+      },
+      {
+        "id": "c5",
+        "sentence": "We announced a two-quarter ___ window before removing the field.",
+        "answer": "deprecation",
+        "hint": "phasing out",
+        "explanation": "Deprecation window."
+      }
     ],
     "production": [
-      {"task": "Rewrite as a contract clause: 'The revenue field sometimes changes meaning, which breaks our model.'", "model": "The `revenue` field is defined as gross revenue in USD. Any change to its semantics requires a new field and a deprecation window; in-place semantic changes are not permitted."},
-      {"task": "Explain in two sentences why failing the pipeline loudly is better than silently filling nulls.", "model": "A loud failure tells the producer immediately that they broke a consumer while the change is still fresh. Silently filling nulls hides the fault and lets a degraded model run for weeks."}
+      {
+        "task": "Rewrite as a contract clause: 'The revenue field sometimes changes meaning, which breaks our model.'",
+        "model": "The `revenue` field is defined as gross revenue in USD. Any change to its semantics requires a new field and a deprecation window; in-place semantic changes are not permitted."
+      },
+      {
+        "task": "Explain in two sentences why failing the pipeline loudly is better than silently filling nulls.",
+        "model": "A loud failure tells the producer immediately that they broke a consumer while the change is still fresh. Silently filling nulls hides the fault and lets a degraded model run for weeks."
+      }
     ],
     "speaking": [
       "What would you put in a contract for a features table consumed by three models?",
       "How would you handle a producer who refuses to validate at ingestion?"
     ],
-    "takeaways": ["Silent degradation is the costliest failure mode.", "Contracts cover semantics, not only schema.", "Enforcement must be automated.", "Deprecation is part of the contract, not an exception."]
+    "takeaways": [
+      "Silent degradation is the costliest failure mode.",
+      "Contracts cover semantics, not only schema.",
+      "Enforcement must be automated.",
+      "Deprecation is part of the contract, not an exception."
+    ],
+    "stretch": [
+      {
+        "task": "Rephrase as a contract clause with an obligation and a consequence.",
+        "model": "Producers must publish a new field rather than change the semantics of an existing one; a semantic change without a deprecation window is a contract breach."
+      },
+      {
+        "task": "Acknowledge producer constraints while holding the boundary.",
+        "model": "We recognise that upstream teams face delivery pressure, which is why the contract offers a two-quarter deprecation window instead of an immediate cut-off."
+      }
+    ]
   },
   {
     "id": "risk-communication",
@@ -328,35 +1280,171 @@
       "The most common failure is false precision. A risk matrix with five colours looks rigorous and hides the fact that nobody knows the probability of a rare event. Honest communication distinguishes what is measured, what is modelled and what is assumed, and states what evidence would change the conclusion. That last part — the falsification condition — is what separates a risk assessment from a reassurance."
     ],
     "glossary": [
-      {"term": "residual risk", "meaning": "risk remaining after controls are applied", "collocation": "residual risk is acceptable", "example": "Residual risk fell after manual review was added."},
-      {"term": "likelihood", "meaning": "probability that a failure occurs", "collocation": "estimate likelihood", "example": "Likelihood is low; impact is severe."},
-      {"term": "control", "meaning": "a measure that reduces risk", "collocation": "compensating control", "example": "Human review is a compensating control."},
-      {"term": "accountable", "meaning": "the person who owns the decision and its consequences", "collocation": "a named accountable owner", "example": "Every risk has a named accountable owner."},
-      {"term": "falsification condition", "meaning": "evidence that would prove the assessment wrong", "collocation": "state the falsification condition", "example": "A drift alarm above 5% would falsify our assumption."},
-      {"term": "false precision", "meaning": "numbers that imply more certainty than exists", "collocation": "avoid false precision", "example": "A five-colour matrix gave false precision."}
+      {
+        "term": "residual risk",
+        "meaning": "risk remaining after controls are applied",
+        "collocation": "residual risk is acceptable",
+        "example": "Residual risk fell after manual review was added."
+      },
+      {
+        "term": "likelihood",
+        "meaning": "probability that a failure occurs",
+        "collocation": "estimate likelihood",
+        "example": "Likelihood is low; impact is severe."
+      },
+      {
+        "term": "control",
+        "meaning": "a measure that reduces risk",
+        "collocation": "compensating control",
+        "example": "Human review is a compensating control."
+      },
+      {
+        "term": "accountable",
+        "meaning": "the person who owns the decision and its consequences",
+        "collocation": "a named accountable owner",
+        "example": "Every risk has a named accountable owner."
+      },
+      {
+        "term": "falsification condition",
+        "meaning": "evidence that would prove the assessment wrong",
+        "collocation": "state the falsification condition",
+        "example": "A drift alarm above 5% would falsify our assumption."
+      },
+      {
+        "term": "false precision",
+        "meaning": "numbers that imply more certainty than exists",
+        "collocation": "avoid false precision",
+        "example": "A five-colour matrix gave false precision."
+      }
     ],
     "quiz": [
-      {"id": "q1", "question": "What makes a risk statement useful to stakeholders?", "options": ["A single severity score", "The failure, its likelihood, impact and the control that changes the decision", "A long technical appendix", "A colour-coded matrix"], "answer": 1, "explanation": "Decisions need mechanism, magnitude and leverage."},
-      {"id": "q2", "question": "What does the NIST AI RMF provide?", "options": ["A certification", "A structure: govern, map, measure, manage", "A model architecture", "A pricing model"], "answer": 1, "explanation": "It is a organising framework, not a certificate."},
-      {"id": "q3", "question": "Why is a five-colour risk matrix risky?", "options": ["It is hard to read", "It implies precision about probabilities nobody knows", "It is not standard", "It requires software"], "answer": 1, "explanation": "False precision hides uncertainty."},
-      {"id": "q4", "question": "What is a falsification condition?", "options": ["A legal clause", "Evidence that would show the assessment is wrong", "A type of control", "A test dataset"], "answer": 1, "explanation": "It makes the assessment checkable."},
-      {"id": "q5", "question": "Who should own the decision to accept residual risk?", "options": ["The ML engineer alone", "A named accountable person outside the team, informed by engineers", "The vendor", "Nobody"], "answer": 1, "explanation": "Accountability belongs to governance, informed by technical evidence."}
+      {
+        "id": "q1",
+        "question": "What makes a risk statement useful to stakeholders?",
+        "options": [
+          "A single severity score",
+          "The failure, its likelihood, impact and the control that changes the decision",
+          "A long technical appendix",
+          "A colour-coded matrix"
+        ],
+        "answer": 1,
+        "explanation": "Decisions need mechanism, magnitude and leverage."
+      },
+      {
+        "id": "q2",
+        "question": "What does the NIST AI RMF provide?",
+        "options": [
+          "A certification",
+          "A structure: govern, map, measure, manage",
+          "A model architecture",
+          "A pricing model"
+        ],
+        "answer": 1,
+        "explanation": "It is a organising framework, not a certificate."
+      },
+      {
+        "id": "q3",
+        "question": "Why is a five-colour risk matrix risky?",
+        "options": [
+          "It is hard to read",
+          "It implies precision about probabilities nobody knows",
+          "It is not standard",
+          "It requires software"
+        ],
+        "answer": 1,
+        "explanation": "False precision hides uncertainty."
+      },
+      {
+        "id": "q4",
+        "question": "What is a falsification condition?",
+        "options": [
+          "A legal clause",
+          "Evidence that would show the assessment is wrong",
+          "A type of control",
+          "A test dataset"
+        ],
+        "answer": 1,
+        "explanation": "It makes the assessment checkable."
+      },
+      {
+        "id": "q5",
+        "question": "Who should own the decision to accept residual risk?",
+        "options": [
+          "The ML engineer alone",
+          "A named accountable person outside the team, informed by engineers",
+          "The vendor",
+          "Nobody"
+        ],
+        "answer": 1,
+        "explanation": "Accountability belongs to governance, informed by technical evidence."
+      }
     ],
     "cloze": [
-      {"id": "c1", "sentence": "After adding human review, ___ risk fell to an acceptable level.", "answer": "residual", "hint": "remaining risk", "explanation": "Residual risk."},
-      {"id": "c2", "sentence": "The assessment states the ___, impact and controlling measure.", "answer": "likelihood", "hint": "probability", "explanation": "Likelihood."},
-      {"id": "c3", "sentence": "Manual review acts as a compensating ___.", "answer": "control", "hint": "risk-reducing measure", "explanation": "Control."},
-      {"id": "c4", "sentence": "Every risk has a named ___ owner.", "answer": "accountable", "hint": "responsible", "explanation": "Accountability."},
-      {"id": "c5", "sentence": "A drift alarm above five percent would ___ our assumption.", "answer": "falsify", "hint": "prove wrong", "explanation": "Falsification condition."}
+      {
+        "id": "c1",
+        "sentence": "After adding human review, ___ risk fell to an acceptable level.",
+        "answer": "residual",
+        "hint": "remaining risk",
+        "explanation": "Residual risk."
+      },
+      {
+        "id": "c2",
+        "sentence": "The assessment states the ___, impact and controlling measure.",
+        "answer": "likelihood",
+        "hint": "probability",
+        "explanation": "Likelihood."
+      },
+      {
+        "id": "c3",
+        "sentence": "Manual review acts as a compensating ___.",
+        "answer": "control",
+        "hint": "risk-reducing measure",
+        "explanation": "Control."
+      },
+      {
+        "id": "c4",
+        "sentence": "Every risk has a named ___ owner.",
+        "answer": "accountable",
+        "hint": "responsible",
+        "explanation": "Accountability."
+      },
+      {
+        "id": "c5",
+        "sentence": "A drift alarm above five percent would ___ our assumption.",
+        "answer": "falsify",
+        "hint": "prove wrong",
+        "explanation": "Falsification condition."
+      }
     ],
     "production": [
-      {"task": "Rewrite for a board note: 'The model has moderate residual risk and 2% error on applications.'", "model": "About two in a hundred applications would be decided incorrectly, roughly 400 customers a month. Reviewing the least confident tenth cuts that to about 40. The remaining risk is accepted by the accountable owner, with a drift alarm as the trigger to revisit."},
-      {"task": "Write one sentence stating a falsification condition for a fraud model.", "model": "If the false-negative rate on the monthly audit sample exceeds 8% for two consecutive months, this risk assessment no longer holds."}
+      {
+        "task": "Rewrite for a board note: 'The model has moderate residual risk and 2% error on applications.'",
+        "model": "About two in a hundred applications would be decided incorrectly, roughly 400 customers a month. Reviewing the least confident tenth cuts that to about 40. The remaining risk is accepted by the accountable owner, with a drift alarm as the trigger to revisit."
+      },
+      {
+        "task": "Write one sentence stating a falsification condition for a fraud model.",
+        "model": "If the false-negative rate on the monthly audit sample exceeds 8% for two consecutive months, this risk assessment no longer holds."
+      }
     ],
     "speaking": [
       "Explain residual risk to a CFO in under a minute, without jargon.",
       "Give an example of false precision you have seen in a risk report."
     ],
-    "takeaways": ["Stakeholders need decisions, not scores.", "Name mechanism, magnitude, control and owner.", "Frameworks structure the conversation but do not decide.", "State what evidence would change your mind."]
+    "takeaways": [
+      "Stakeholders need decisions, not scores.",
+      "Name mechanism, magnitude, control and owner.",
+      "Frameworks structure the conversation but do not decide.",
+      "State what evidence would change your mind."
+    ],
+    "stretch": [
+      {
+        "task": "Rewrite with appropriate hedging for a public statement.",
+        "model": "Current evidence suggests the residual risk is low under the tested conditions; it may rise if input distributions shift materially."
+      },
+      {
+        "task": "Write a sentence that states a falsification condition for a risk claim.",
+        "model": "This assessment would no longer hold if the monthly audit showed a false-negative rate above 8% for two consecutive months."
+      }
+    ]
   }
 ]

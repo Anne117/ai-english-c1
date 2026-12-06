@@ -1,0 +1,194 @@
+[
+  {
+    "id": "latency-vs-quality",
+    "round": 1,
+    "title": "The p95 breach",
+    "role": "Lead ML engineer, search ranking",
+    "level": "C1",
+    "minutes": 6,
+    "context": "Your ranking service meets its relevance target but p95 latency has drifted from 420 ms to 910 ms against an 800 ms SLO. The regression started after a larger cross-encoder was deployed to improve nDCG by 1.8 points. Product wants the quality; SRE wants the SLO.",
+    "question": "What is the strongest first move?",
+    "options": [
+      "Revert to the previous model immediately and freeze ranking changes until the SLO is restored.",
+      "Keep the model and renegotiate the SLO with product, because relevance is the business metric.",
+      "Measure where the time goes — batch composition, sequence lengths, cache hit rate — then decide whether batching or truncation recovers the SLO without losing most of the gain.",
+      "Add more replicas so that p95 improves through parallelism."
+    ],
+    "answer": 2,
+    "explanation": "The SLO is a contract and the regression has a measurable cause. Profiling first tells you whether the cost is structural (sequence length, batch shape) or capacity-related; only then can you choose between optimisation and rollback without guessing.",
+    "distractors": [
+      "Reverting is a valid mitigation, but doing it before diagnosis throws away a 1.8-point gain that may be recoverable with a smaller change.",
+      "Renegotiating the SLO to fit a regression inverts the contract: SLOs are set from user impact, not from what the new model happens to cost.",
+      "More replicas raise throughput, not tail latency for a single request; p95 per request stays the same."
+    ],
+    "takeaway": "Diagnose before you revert; the SLO is the constraint, not the negotiation."
+  },
+  {
+    "id": "benchmark-vs-production",
+    "round": 2,
+    "title": "The benchmark that did not travel",
+    "role": "ML engineer, support assistant",
+    "level": "C1",
+    "minutes": 6,
+    "context": "A new model improves the internal benchmark from 88% to 93%. Two weeks after rollout, the support team reports that answers are longer and customers rate them as less helpful. Latency and error rates are unchanged.",
+    "question": "What is the most likely explanation, and what should you do?",
+    "options": [
+      "The benchmark is contaminated; retrain the model on clean data before any further rollout.",
+      "The benchmark measures the wrong thing: it rewards content overlap while users reward concision. Build a task-level evaluation on real tickets, including length and edit distance, before deciding.",
+      "Users are resisting change; keep the model and add a feedback button to collect evidence.",
+      "The rollout was too broad; restrict the model to internal agents and never expose it to customers."
+    ],
+    "answer": 1,
+    "explanation": "A benchmark can improve while the product worsens when the metric is a proxy. The symptom — longer, less helpful answers — points to a metric mismatch, not contamination. The fix is an evaluation that reflects the decision users make.",
+    "distractors": [
+      "Contamination would inflate the benchmark, but it does not explain longer answers or the specific user complaint.",
+      "A feedback button collects data but does not answer whether the model should ship; it delays the decision without a criterion.",
+      "Permanently hiding the model avoids the learning opportunity and may be unnecessary once the metric is fixed."
+    ],
+    "takeaway": "When benchmark and users disagree, the benchmark is measuring a proxy — fix the evaluation first."
+  },
+  {
+    "id": "leaked-key",
+    "round": 3,
+    "title": "The key in the notebook",
+    "role": "Security-minded ML engineer",
+    "level": "C1",
+    "minutes": 6,
+    "context": "A colleague's notebook in a shared repository contains a hard-coded provider API key. The repository is internal but readable by every engineer. The key has been there for three weeks; there is no evidence of misuse.",
+    "question": "What sequence of actions is correct?",
+    "options": [
+      "Delete the line, rewrite git history, and tell the colleague privately to be more careful.",
+      "Rotate the key first, then remove it from the notebook and history, add secret scanning to CI, and document the incident without blaming the author.",
+      "Leave the key but restrict repository access to the ML team.",
+      "Open a public issue describing the key location so the security team can triage it."
+    ],
+    "answer": 1,
+    "explanation": "Rotation comes first because any copy of the key — clones, caches, forks — remains valid until it is revoked. Removing it from history is hygiene, not remediation. Secret scanning prevents recurrence; a blameless note keeps reporting honest.",
+    "distractors": [
+      "Deleting before rotating leaves a live credential in every clone; history rewriting alone does not revoke it.",
+      "Restricting access does not revoke a key that may already be copied outside the repository.",
+      "A public issue can expose the key further and is not a remediation path."
+    ],
+    "takeaway": "Revoke first, clean second, prevent third."
+  },
+  {
+    "id": "drift-after-campaign",
+    "round": 4,
+    "title": "The campaign that moved the distribution",
+    "role": "ML engineer, churn prediction",
+    "level": "C1",
+    "minutes": 6,
+    "context": "Churn predictions have become noticeably worse since a discount campaign brought in a large cohort of new users. The model was trained mostly on users with at least three months of history; the new cohort has days. Error rates are up, but infrastructure metrics are normal.",
+    "question": "What is the right diagnosis and response?",
+    "options": [
+      "The model has drifted; retrain immediately on all available data including the new cohort.",
+      "The input distribution has shifted for a subpopulation. Segment evaluation by tenure, and decide whether to add a cold-start model or abstain for users without enough history.",
+      "The campaign is the problem; ask marketing to pause it until the model catches up.",
+      "Raise the decision threshold so fewer users are flagged, which will reduce visible errors."
+    ],
+    "answer": 1,
+    "explanation": "This is covariate shift concentrated in a new segment, not global drift. Segmenting the metric exposes it; the product decision is whether to predict, abstain, or use a cold-start model. Retraining on the new cohort without enough history may teach the model noise.",
+    "distractors": [
+      "Blanket retraining can make things worse: the new cohort has little history, so their labels and features are weak.",
+      "Pausing the campaign is a business decision that does not fix the model's coverage gap.",
+      "Raising the threshold hides errors at the cost of missing churners; it treats the symptom, not the segment."
+    ],
+    "takeaway": "Segment before you retrain; new cohorts often need a different model, not a new weight matrix."
+  },
+  {
+    "id": "rollback-decision",
+    "round": 5,
+    "title": "Rollback at 02:40",
+    "role": "Incident commander",
+    "level": "C2",
+    "minutes": 7,
+    "context": "A recommendation service shows a 30% drop in click-through two hours after a deploy. Error rates and latency are normal. The previous model artefact is available and immutable. The cause is unknown; the deploy also included a feature-pipeline change that altered how item age is computed.",
+    "question": "What do you do first, and how do you frame it?",
+    "options": [
+      "Roll back the model artefact immediately; it is the fastest reversible change and restores a known-good baseline.",
+      "Wait for root cause before changing anything, so you do not lose the evidence.",
+      "Roll back both the model and the feature pipeline, then investigate.",
+      "Disable recommendations entirely until the cause is found."
+    ],
+    "answer": 0,
+    "explanation": "The model artefact is the cheapest reversible lever and restores a baseline you can compare against. If the cause is the feature change, the rollback will not fix it — but it costs minutes and rules out the model, which is exactly what an incident needs. Evidence is preserved in logs and the immutable artefact.",
+    "distractors": [
+      "Waiting preserves evidence but prolongs user impact; evidence lives in logs, not in the broken state.",
+      "Rolling back the feature pipeline too widens the change surface and makes attribution harder.",
+      "Disabling the feature entirely is a much larger blast radius than the regression."
+    ],
+    "takeaway": "In an incident, prefer the smallest reversible change that restores a baseline."
+  },
+  {
+    "id": "data-contract-break",
+    "round": 6,
+    "title": "The quiet column",
+    "role": "Data/ML platform engineer",
+    "level": "C2",
+    "minutes": 7,
+    "context": "A features table used by three models changed the meaning of `revenue` from gross to net. The schema is unchanged, no alert fired, and the models have been training on it for six weeks. A downstream analyst noticed the discrepancy.",
+    "question": "What is the correct response?",
+    "options": [
+      "Fix the upstream definition, retrain the affected models, and add a semantic check on the field's distribution and definition version.",
+      "Add a NOT NULL constraint so the field cannot change again.",
+      "Roll back the models to the last version and wait for the upstream team to confirm the definition.",
+      "Document the change in the data catalogue and continue; the models will adapt."
+    ],
+    "answer": 0,
+    "explanation": "The failure is semantic, so the fix must cover definition versioning and a check that would catch a distributional change. Retraining repairs the models; the check prevents recurrence. A schema constraint cannot express meaning.",
+    "distractors": [
+      "NOT NULL enforces presence, not semantics.",
+      "Rollback helps only if the previous artefact was trained on the old definition; without a semantic check the same break recurs.",
+      "Models do not adapt to a changed label definition; they learn the new definition silently."
+    ],
+    "takeaway": "Contracts must version semantics, not just schema."
+  },
+  {
+    "id": "uncertainty-to-exec",
+    "round": 7,
+    "title": "The board question",
+    "role": "ML lead presenting to a board",
+    "level": "C2",
+    "minutes": 7,
+    "context": "The board asks whether the fraud model is 'ready'. It catches 71% of fraud at a 0.4% false-positive rate; the confidence interval on recall is ±3 points. A competitor claims 80%. The cost of a missed fraud is roughly ten times the cost of a false alarm.",
+    "question": "Which answer is both honest and useful?",
+    "options": [
+      "We are at 71%, the competitor is at 80%, so we need three months to close the gap.",
+      "Recall is 71% ±3 points, the competitor's number is not measured on our population, and at our cost ratio the current threshold already prevents more loss than a higher-recall model with more false positives would.",
+      "We cannot answer without a larger test set; postpone the decision.",
+      "We are ready: 71% is above the industry average."
+    ],
+    "answer": 1,
+    "explanation": "The answer states the uncertainty, questions the comparability of the competitor's figure, and ties the decision to the cost ratio — the thing the board actually controls. It gives them a decision, not a score.",
+    "distractors": [
+      "Treating 80% as a like-for-like target assumes the same population, threshold and cost ratio.",
+      "Postponing avoids the decision; the board needs a recommendation under uncertainty.",
+      "An appeal to 'industry average' is not evidence about this system."
+    ],
+    "takeaway": "Translate uncertainty into the decision the audience owns."
+  },
+  {
+    "id": "quantise-or-not",
+    "round": 8,
+    "title": "INT8 on the edge",
+    "role": "Edge AI engineer",
+    "level": "C2",
+    "minutes": 7,
+    "context": "A vision model must run on a device with 4 GB of memory. FP16 fits but leaves no headroom for the runtime; INT8 halves memory and improves latency by 40%, but a spot check shows a 0.9-point drop in mAP, concentrated on small objects at dusk.",
+    "question": "What is the most defensible decision?",
+    "options": [
+      "Ship INT8; 0.9 points is within noise and the latency gain is decisive.",
+      "Stay on FP16 and reduce input resolution instead, because accuracy is non-negotiable.",
+      "Evaluate INT8 per slice — especially small objects at dusk — against the product's error budget; if the degraded slice is within budget, ship INT8 with slice monitoring, otherwise keep FP16 and optimise elsewhere.",
+      "Ship both and let the device choose at runtime based on load."
+    ],
+    "answer": 2,
+    "explanation": "The decision depends on where the accuracy loss lands relative to the error budget, not on the average. Slice-level evidence plus monitoring makes the trade explicit and reversible.",
+    "distractors": [
+      "An average 0.9 points can hide a large loss on a critical slice.",
+      "Reducing resolution also degrades small objects and may cost more accuracy than INT8.",
+      "Runtime switching doubles the validation surface and confuses attribution when something fails."
+    ],
+    "takeaway": "Quantisation decisions are made per slice against an error budget."
+  }
+]

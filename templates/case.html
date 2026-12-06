@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ case.title }}{% endblock %}
+{% block content %}
+<article class="lesson case" data-case="{{ case.id }}" data-last="{{ '1' if last else '0' }}">
+  <a class="back" href="/game">← All rounds</a>
+  <p class="eyebrow">Round {{ number }} of {{ total }} · {{ case.level }} · {{ case.minutes }} min</p>
+  <h1>{{ case.title }}</h1>
+  <p class="role-line">{{ case.role }}</p>
+
+  <section class="block">
+    <h2>The situation</h2>
+    <p class="prose">{{ case.context }}</p>
+  </section>
+
+  <section class="block">
+    <h2>{{ case.question }}</h2>
+    <div class="options" id="options">
+      {% for opt in case.options %}
+      <button class="option" data-index="{{ loop.index0 }}">
+        <span class="letter">{{ "ABCD"[loop.index0] }}</span><span>{{ opt }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="actions">
+      <button id="submit" class="primary" disabled>Submit decision</button>
+      <span id="verdict" class="score"></span>
+    </div>
+  </section>
+
+  <section class="debrief" id="debrief" hidden>
+    <h2>Debrief</h2>
+    <p id="why" class="prose"></p>
+    <div class="others">
+      <h3>Why the others fail</h3>
+      <ul id="others-list"></ul>
+    </div>
+    <p class="takeaway-line"><b>Takeaway:</b> <span id="takeaway"></span></p>
+    <div class="actions">
+      {% if last %}
+      <a class="primary btn-link" href="/game/result">See my rank →</a>
+      {% else %}
+      <a class="primary btn-link" href="/game/{{ nxt }}">Next round →</a>
+      {% endif %}
+    </div>
+  </section>
+</article>
+{% endblock %}
