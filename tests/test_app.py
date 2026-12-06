@@ -253,3 +253,10 @@ def test_drills_shape():
             assert len(case["wrong"]) == 3
             assert 0 <= case["answer"] < 4
             assert case["explanation"]
+
+
+def test_theme_and_mobile_markup(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="theme-toggle"' in html
+    assert "aieng-theme" in html
+    assert 'name="viewport"' in html and "width=device-width" in html

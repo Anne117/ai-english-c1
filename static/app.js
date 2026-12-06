@@ -575,3 +575,37 @@
     }
   });
 })();
+
+/* ---------- theme toggle and sticky header ---------- */
+(function () {
+  const btn = document.getElementById("theme-toggle");
+  const meta = document.getElementById("theme-color");
+  const root = document.documentElement;
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+    if (btn) {
+      btn.querySelector(".icon").textContent = theme === "dark" ? "☀️" : "🌙";
+      btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    }
+    if (meta) meta.content = theme === "dark" ? "#0e1118" : "#f8f9fc";
+  }
+
+  apply(root.dataset.theme || "light");
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("aieng-theme", next); } catch (e) { /* ignore */ }
+      apply(next);
+    });
+  }
+
+  const top = document.querySelector(".top");
+  if (top) {
+    const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+})();

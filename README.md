@@ -115,6 +115,18 @@ a high objective score is not mistaken for C1 writing ability.
 - **Speaking** — three prompts with a recorder (MediaRecorder), playback and a five-dimension rubric
   (fluency, coherence, grammar, pronunciation, vocabulary) that produces a production score.
 
+## Responsive and dark theme
+
+The layout is built mobile-first for phones: the navigation scrolls horizontally, cards collapse to a
+single column, action buttons go full width, and form controls use a 16px base to avoid iOS zoom.
+The theme toggle in the header switches light and dark; the choice is stored in `localStorage` and
+the first visit follows the system preference. Colours are defined as tokens, so every surface —
+badges, debriefs, correct/wrong states, the CTA blocks — has a dark variant.
+
+| Mobile, light | Mobile, dark | Desktop, dark |
+|---|---|---|
+| ![Mobile light](docs/mobile-light.png) | ![Mobile dark](docs/mobile-dark.png) | ![Desktop dark](docs/dark.png) |
+
 ## Sources
 
 Lessons are original scenarios written for this course; the source list in each lesson points to
@@ -168,7 +180,7 @@ trade-off, сжатие до 100 слов, C2-блок на смену реги�
 почему остальные не подходят; Case drills — восемь наборов по три кейса (24 кейса) с разбором
 каждого варианта; и Skills lab: аудирование с закрытым до правильного ответа транскриптом, кейс
 на 15 минут с заблокированным таймером и запись речи с рубрикой. В уроках два счёта: objective
-(тесты, cloze, чтение) и production (самооценка письма и речи). Прогресс хранится в браузере.
+(тесты, cloze, чтение) и production (самооценка письма и речи). Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
 
 ## License
 
