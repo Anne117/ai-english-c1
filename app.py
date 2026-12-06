@@ -21,6 +21,7 @@ GLOSSARY_RU = json.loads((BASE / "data/glossary_ru.json").read_text(encoding="ut
 BUSINESS = json.loads((BASE / "data/business_cases.json").read_text(encoding="utf-8"))
 BUSINESS_BY_ID = {case["id"]: case for case in BUSINESS}
 BUSINESS_CATEGORIES = list(dict.fromkeys(case["category"] for case in BUSINESS))
+VOCAB = json.loads((BASE / "data/vocab.json").read_text(encoding="utf-8"))
 TRANSLATION_CACHE: dict[str, str] = {}
 
 app = Flask(__name__)
@@ -34,7 +35,9 @@ def index():
                            game_minutes=sum(case["minutes"] for case in CASES),
                            drills=len(DRILLS),
                            drill_cases=sum(len(d["cases"]) for d in DRILLS),
-                           business_total=len(BUSINESS))
+                           business_total=len(BUSINESS),
+                           vocab_count=len(VOCAB),
+                           case_total=len(CASES) + sum(len(d["cases"]) for d in DRILLS) + len(BUSINESS))
 
 
 @app.get("/lesson/<lesson_id>")
@@ -157,6 +160,18 @@ def listening_check(item_id: str):
                     "results": results})
 
 
+@app.get("/cases")
+def cases_hub():
+    return render_template("cases.html", drills=len(DRILLS),
+                           drill_cases=sum(len(d["cases"]) for d in DRILLS),
+                           business=len(BUSINESS), game=len(CASES))
+
+
+@app.get("/cards")
+def cards():
+    return render_template("cards.html", vocab=VOCAB, count=len(VOCAB))
+
+
 @app.get("/business")
 def business():
     counts = {cat: sum(1 for c in BUSINESS if c["category"] == cat) for cat in BUSINESS_CATEGORIES}
@@ -272,7 +287,7 @@ def translate():
 def healthz():
     return {"ok": True, "lessons": len(LESSONS), "cases": len(CASES),
             "listening": len(SKILLS["listening"]), "drills": len(DRILLS),
-            "business": len(BUSINESS)}
+            "business": len(BUSINESS), "vocab": len(VOCAB)}
 
 
 if __name__ == "__main__":

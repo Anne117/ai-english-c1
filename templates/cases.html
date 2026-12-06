@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Cases{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Cases · {{ drills }} drills · {{ business }} business cases · {{ game }} interview rounds</p>
+  <h1>One place for every case.</h1>
+  <p class="lead">Three formats, one skill: making a decision under constraints and explaining it in English.
+     Start with short drills, move to business cases, then test yourself in the interview game.</p>
+</section>
+
+<section class="grid">
+  <article class="card">
+    <div class="card-top"><span class="track">Case drills</span><span class="price free">{{ drill_cases }} cases</span></div>
+    <h3><a href="/drills">Short technical drills</a></h3>
+    <p class="summary">Eight sets of three cases: inference economics, reliability, evaluation traps, agents,
+       security, data drift, business trade-offs, incidents.</p>
+    <div class="card-foot"><span>3 cases · 25 min</span><a class="start" href="/drills">Open →</a></div>
+  </article>
+
+  <article class="card">
+    <div class="card-top"><span class="track">Business cases</span><span class="price paid">{{ business }} cases</span></div>
+    <h3><a href="/business">Business case interviews</a></h3>
+    <p class="summary">Eight business domains, five cases each. A scenario, four plausible recommendations,
+       and a debrief with the expressions to reuse.</p>
+    <div class="card-foot"><span>1–2 min each</span><a class="start" href="/business">Open →</a></div>
+  </article>
+
+  <article class="card">
+    <div class="card-top"><span class="track">Interview game</span><span class="price free">{{ game }} rounds</span></div>
+    <h3><a href="/game">The interview game</a></h3>
+    <p class="summary">Eight rounds with a score and a rank. Four options, one strongest move, and a
+       debrief that explains why the other three fail.</p>
+    <div class="card-foot"><span>8 rounds · 52 min</span><a class="start" href="/game">Open →</a></div>
+  </article>
+</section>
+
+<section class="how">
+  <h2>Which one to use</h2>
+  <ol>
+    <li><b>Case drills</b> — technical judgement in a specific area. Short, repeatable, good for warm-up.</li>
+    <li><b>Business cases</b> — the language of recommendations, ROI and trade-offs. Closest to a consulting interview.</li>
+    <li><b>Interview game</b> — a timed run across all areas with a final rank.</li>
+  </ol>
+</section>
+{% endblock %}

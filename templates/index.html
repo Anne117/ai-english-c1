@@ -14,6 +14,29 @@
   </div>
 </section>
 
+<section class="blocks">
+  <a class="block-card" href="/">
+    <span class="block-eyebrow">Block 1</span>
+    <b>Lessons</b>
+    <span>{{ lessons|length }} lessons · reading, argument, production</span>
+  </a>
+  <a class="block-card" href="/cases">
+    <span class="block-eyebrow">Block 2</span>
+    <b>Cases</b>
+    <span>{{ case_total }} decisions · drills, business, interview</span>
+  </a>
+  <a class="block-card" href="/cards">
+    <span class="block-eyebrow">Block 3</span>
+    <b>Vocabulary</b>
+    <span>{{ vocab_count }} cards + your own words</span>
+  </a>
+  <a class="block-card" href="/skills">
+    <span class="block-eyebrow">Block 4</span>
+    <b>Skills lab</b>
+    <span>Listening · timed cases · speaking</span>
+  </a>
+</section>
+
 <section class="filters" id="catalog">
   <button class="chip active" data-filter="all">All</button>
   {% for track in tracks %}<button class="chip" data-filter="{{ track }}">{{ track }}</button>{% endfor %}
@@ -50,43 +73,4 @@
   </ol>
 </section>
 
-<section class="cta alt">
-  <div>
-    <p class="eyebrow">Business case interviews · {{ business_total }} cases · B2–C1</p>
-    <h2>Recommend, don't just analyse</h2>
-    <p>Eight business domains, five cases each. A company, a constraint and four plausible
-       recommendations — one is the strongest, and every case explains why the others fail.</p>
-  </div>
-  <a class="primary btn-link" href="/business">Open business cases →</a>
-</section>
-
-<section class="cta alt">
-  <div>
-    <p class="eyebrow">Case drills · {{ drills }} sets · {{ drill_cases }} cases</p>
-    <h2>Short cases, four options, one best move</h2>
-    <p>Three cases per set, each with a situation, four plausible decisions and a debrief that explains
-       why the alternatives fail. The fastest way to build judgement in English.</p>
-  </div>
-  <a class="primary btn-link" href="/drills">Open the drills →</a>
-</section>
-
-<section class="cta">
-  <div>
-    <p class="eyebrow">Business game · {{ game_minutes }} min</p>
-    <h2>The interview game</h2>
-    <p>Eight AI engineering cases. Four plausible answers each, one strongest move, and a debrief
-       that explains why the other three fail. Finish all rounds to get a rank.</p>
-  </div>
-  <a class="primary btn-link" href="/game">Play the game →</a>
-</section>
-
-<section class="cta alt">
-  <div>
-    <p class="eyebrow">Skills lab · listening · timed cases · speaking</p>
-    <h2>Practise the other three skills</h2>
-    <p>Listen to a technical talk and answer under no notes, solve a 15-minute case against a rubric,
-       record a 90-second answer and score it yourself.</p>
-  </div>
-  <a class="primary btn-link" href="/skills">Open the lab →</a>
-</section>
 {% endblock %}

@@ -128,6 +128,27 @@ automatically. **Production** is your self-assessment of the writing and speakin
 dimensions (task completion, accuracy, range, coherence, fluency). They are shown separately so that
 a high objective score is not mistaken for C1 writing ability.
 
+## Vocabulary cards
+
+A deck of 71 curated terms drawn from the lesson glossaries, each with a Russian translation, an
+English meaning and an example. Swipe right if you know it, left if you don't; tap to flip.
+
+- Words you hover or select while reading get a translation and a **＋ В карточки** button, so your
+  own deck grows from the texts you actually read.
+- Decisions are stored in `localStorage`; the deck can be cleared and started again without losing
+  added words.
+- **Пройти тест** builds a ten-question quiz from the words you marked as remembered (if you marked
+  fewer than four, it falls back to the whole deck).
+
+![Vocabulary cards](docs/cards.png)
+![Card back](docs/cards-back.png)
+
+## Navigation by blocks
+
+The site is organised into four blocks rather than by topic: **Lessons**, **Cases**,
+**Vocabulary**, **Skills lab**. The Cases hub groups case drills, business cases and the interview
+game in one place.
+
 ## Skills lab
 
 ![Skills lab](docs/skills.png)
@@ -193,6 +214,7 @@ python app.py            # http://127.0.0.1:8097
   debrief and why each wrong option fails.
 - `POST /api/business/check/<case_id>` with `{"answer": 2}` returns the verdict, the strongest
   answer, the reasoning, why the other three fail, and the expressions.
+- `GET /cards` renders the deck; `GET /cases` is the case hub.
 - `GET /healthz` — liveness, lesson, case and listening counts.
 
 ## Tests
@@ -204,8 +226,9 @@ python -m pytest tests -q
 Covers catalog rendering, every lesson, case, drill and skills page, 404s, lesson checks (including
 reading and argument items), game verdicts, the result page, listening scoring, drill verdicts, and
 the shape of every lesson (5 quiz, 5 cloze, 2 stretch), case (4 options, 3 distractors), drill
-(3 cases, 4 options, 3 explanations) and business case (8 categories × 5, 4 options, balanced
-answer positions, 3 expressions, 5–7 sentence scenarios).
+(3 cases, 4 options, 3 explanations), business case (8 categories × 5, 4 options, balanced
+answer positions, 3 expressions, 5–7 sentence scenarios) and the vocabulary deck (unique terms,
+non-empty translations).
 
 ## Limitations
 
@@ -224,7 +247,7 @@ trade-off, сжатие до 100 слов, C2-блок на смену реги�
 почему остальные не подходят; Case drills — восемь наборов по три кейса (24 кейса) с разбором
 каждого варианта; и Skills lab: аудирование с закрытым до правильного ответа транскриптом, кейс
 на 15 минут с заблокированным таймером и запись речи с рубрикой. В уроках два счёта: objective
-(тесты, cloze, чтение) и production (самооценка письма и речи). Отдельный раздел Business case interviews — 40 интервью-кейсов по 8 бизнес-доменам: сценарий, четыре реалистичных варианта, разбор лучшего и слабых, плюс выражения для интервью. Любое объяснение можно открыть по-русски кнопкой RU, а выделенное слово или фразу — перевести во всплывающем окне; термины берутся из словаря курса, остальное помечается как автоперевод. Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
+(тесты, cloze, чтение) и production (самооценка письма и речи). Отдельный раздел Business case interviews — 40 интервью-кейсов по 8 бизнес-доменам: сценарий, четыре реалистичных варианта, разбор лучшего и слабых, плюс выражения для интервью. Словарь — 71 карточка с русским переводом: свайп вправо «запомнил», влево «не запомнил», тап переворачивает; наведённое или выделенное слово в тексте можно добавить в колоду, а в конце — тест по тем словам, которые отмечены как запомненные. Навигация разбита на блоки: Lessons, Cases, Vocabulary, Skills lab. Любое объяснение можно открыть по-русски кнопкой RU, а выделенное слово или фразу — перевести во всплывающем окне; термины берутся из словаря курса, остальное помечается как автоперевод. Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
 
 ## License
 

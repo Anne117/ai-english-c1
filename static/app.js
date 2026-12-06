@@ -701,7 +701,7 @@
   const pop = document.createElement("div");
   pop.id = "sel-popup";
   pop.hidden = true;
-  pop.innerHTML = '<div class="sel-src"></div><div class="sel-ru"></div><div class="sel-note"></div><button type="button" class="sel-close" aria-label="Close">×</button>';
+  pop.innerHTML = '<div class="sel-src"></div><div class="sel-ru"></div><div class="sel-note"></div><button type="button" class="sel-add" hidden>＋ В карточки</button><button type="button" class="sel-close" aria-label="Close">×</button>';
   document.body.appendChild(pop);
 
   const ALLOWED = ".prose, .qtext, .option, .situation, .brief, .term, .passage, .summary-fb, .ru-text, .script-text, .transcript";
@@ -744,6 +744,8 @@
     pop.hidden = false;
     pop.querySelector(".sel-src").textContent = text;
     pop.querySelector(".sel-ru").textContent = "…";
+    const addReset = pop.querySelector(".sel-add");
+    addReset.hidden = true; addReset.disabled = false; addReset.textContent = "＋ В карточки";
     pop.style.left = "50%";
     pop.style.transform = "translateX(-50%)";
     pop.style.bottom = "20px";
@@ -751,6 +753,14 @@
     pop.querySelector(".sel-ru").textContent = data.translation || "Перевод недоступен.";
     const label = data.source === "glossary" ? "словарь курса" : "автоперевод";
     pop.querySelector(".sel-note").textContent = label;
+    const addBtn = pop.querySelector(".sel-add");
+    addBtn.hidden = !data.translation;
+    addBtn.textContent = "＋ В карточки";
+    addBtn.onclick = () => {
+      const added = window.addVocabCard ? window.addVocabCard(text, data.translation) : false;
+      addBtn.textContent = added ? "✓ Добавлено" : "Уже в карточках";
+      addBtn.disabled = true;
+    };
   });
 
   pop.querySelector(".sel-close").addEventListener("click", hidePopup);
@@ -883,4 +893,340 @@
       submit.textContent = "Submit recommendation";
     }
   });
+})();
+
+/* ---------- vocabulary cards, tests and add-to-deck ---------- */
+(function () {
+  const USER_KEY = "aieng-cards-user";
+  const DEC_KEY = "aieng-cards-decisions";
+
+  function read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch (e) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+  }
+  function userCards() { return read(USER_KEY, []); }
+
+  window.addVocabCard = function (term, translation) {
+    const clean = (term || "").trim();
+    if (!clean || !translation) return false;
+    const cards = userCards();
+    if (cards.some((c) => c.term.toLowerCase() === clean.toLowerCase())) return false;
+    cards.push({
+      id: "user-" + Date.now().toString(36),
+      term: clean,
+      translation: translation,
+      meaning: "",
+      example: "",
+      lesson: "added by you",
+    });
+    write(USER_KEY, cards);
+    return true;
+  };
+
+  const dataEl = document.getElementById("vocab-data");
+  if (!dataEl) return;
+
+  const curated = JSON.parse(dataEl.textContent);
+  const decisions = read(DEC_KEY, {});
+  let queue = [];
+  let pos = 0;
+  let flipped = false;
+  let dragging = false;
+  let startX = 0;
+  let dx = 0;
+
+  const card = document.getElementById("flashcard");
+  const termEl = document.getElementById("fc-term");
+  const transEl = document.getElementById("fc-trans");
+  const meaningEl = document.getElementById("fc-meaning");
+  const exampleEl = document.getElementById("fc-example");
+  const progressEl = document.getElementById("deck-progress");
+  const emptyEl = document.getElementById("deck-empty");
+  const controls = document.getElementById("deck-controls");
+
+  function buildQueue() {
+    const all = curated.concat(userCards());
+    const seen = new Set();
+    queue = all.filter((c) => {
+      const k = c.term.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    pos = 0;
+  }
+
+  function stats() {
+    const known = Object.values(decisions).filter((v) => v === "known").length;
+    const again = Object.values(decisions).filter((v) => v === "again").length;
+    document.getElementById("stat-known").textContent = known;
+    document.getElementById("stat-again").textContent = again;
+    document.getElementById("stat-left").textContent = Math.max(0, queue.length - pos);
+  }
+
+  function render() {
+    stats();
+    const current = queue[pos];
+    if (!current) {
+      card.style.visibility = "hidden";
+      controls.style.display = "none";
+      emptyEl.hidden = false;
+      progressEl.textContent = "";
+      document.getElementById("test-block").hidden = false;
+      prepareTest();
+      return;
+    }
+    card.style.visibility = "visible";
+    controls.style.display = "";
+    emptyEl.hidden = true;
+    card.classList.remove("flipped", "fly-left", "fly-right");
+    card.style.transform = "";
+    flipped = false;
+    termEl.textContent = current.term;
+    transEl.textContent = current.translation;
+    meaningEl.textContent = current.meaning || "";
+    exampleEl.textContent = current.example ? "“" + current.example + "”" : "";
+    progressEl.textContent = "Card " + (pos + 1) + " of " + queue.length +
+      " · " + (current.lesson || "");
+    card.setAttribute("aria-label", "Flashcard " + current.term + ". Tap to flip.");
+  }
+
+  function decide(direction) {
+    const current = queue[pos];
+    if (!current) return;
+    decisions[current.id] = direction === "right" ? "known" : "again";
+    write(DEC_KEY, decisions);
+    card.classList.add(direction === "right" ? "fly-right" : "fly-left");
+    setTimeout(() => {
+      pos += 1;
+      render();
+    }, 260);
+  }
+
+  /* swipe + tap */
+  card.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    dragging = true;
+    startX = e.clientX;
+    dx = 0;
+    card.style.transition = "none";
+    card.setPointerCapture && card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    dx = e.clientX - startX;
+    card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 30 + "deg)";
+  });
+  card.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    card.style.transition = "";
+    if (Math.abs(dx) > 80) {
+      decide(dx > 0 ? "right" : "left");
+    } else {
+      card.style.transform = "";
+      if (Math.abs(dx) < 8) card.classList.toggle("flipped");
+    }
+    dx = 0;
+  });
+
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    if (Math.abs(dx) < 8) card.classList.toggle("flipped");
+  });
+  card.addEventListener("keydown", (e) => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); card.classList.toggle("flipped"); }
+    if (e.key === "ArrowRight") decide("right");
+    if (e.key === "ArrowLeft") decide("left");
+  });
+
+  document.getElementById("btn-known").addEventListener("click", () => decide("right"));
+  document.getElementById("btn-again").addEventListener("click", () => decide("left"));
+  document.getElementById("btn-flip").addEventListener("click", () => card.classList.toggle("flipped"));
+  document.getElementById("cards-test").addEventListener("click", () => {
+    document.getElementById("test-block").hidden = false;
+    prepareTest();
+    document.getElementById("test-block").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("cards-restart").addEventListener("click", () => {
+    Object.keys(decisions).forEach((k) => delete decisions[k]);
+    write(DEC_KEY, decisions);
+    buildQueue();
+    document.getElementById("test-block").hidden = true;
+    render();
+  });
+
+  /* test on remembered words */
+  const testBlock = document.getElementById("test-block");
+  let questions = [];
+  let qIndex = 0;
+  let correctCount = 0;
+  let answered = false;
+
+  function prepareTest() {
+    const all = curated.concat(userCards());
+    const knownIds = new Set(Object.keys(decisions).filter((k) => decisions[k] === "known"));
+    let pool = all.filter((c) => knownIds.has(c.id));
+    if (pool.length < 4) pool = all;
+    const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+    questions = shuffled.map((c) => {
+      const others = all.filter((o) => o.id !== c.id)
+        .sort(() => Math.random() - 0.5).slice(0, 3)
+        .map((o) => o.translation);
+      const options = others.concat([c.translation]).sort(() => Math.random() - 0.5);
+      return { term: c.term, answer: c.translation, options: options };
+    });
+    qIndex = 0; correctCount = 0;
+    const sub = document.getElementById("test-sub");
+    sub.textContent = knownIds.size >= 4
+      ? "Questions come from the words you marked as remembered."
+      : "You marked fewer than four words as remembered, so the test uses the whole deck.";
+    document.getElementById("test-score").textContent = "";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    answered = false;
+    const q = questions[qIndex];
+    if (!q) {
+      testBlock.querySelector("#test-question").hidden = true;
+      document.getElementById("test-next").hidden = true;
+      document.getElementById("test-title").textContent = "Test complete";
+      document.getElementById("test-sub").textContent =
+        "You answered " + correctCount + " of " + questions.length + " correctly.";
+      document.getElementById("test-score").textContent =
+        Math.round((correctCount / questions.length) * 100) + "%";
+      return;
+    }
+    document.getElementById("test-title").textContent = "Test: words you remembered";
+    document.getElementById("test-question").hidden = false;
+    document.getElementById("test-next").hidden = false;
+    document.getElementById("test-next").disabled = true;
+    document.getElementById("test-next").textContent = "Next →";
+    document.getElementById("test-fb").textContent = "";
+    document.getElementById("test-qtext").textContent =
+      (qIndex + 1) + "/" + questions.length + ". What does “" + q.term + "” mean?";
+    const box = document.getElementById("test-options");
+    box.innerHTML = "";
+    q.options.forEach((opt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "option";
+      b.innerHTML = '<span class="letter">?</span><span>' + opt + "</span>";
+      b.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        const ok = opt === q.answer;
+        if (ok) correctCount += 1;
+        box.querySelectorAll(".option").forEach((x) => {
+          x.disabled = true;
+          if (x.innerText.trim() === q.answer) x.classList.add("correct");
+        });
+        if (!ok) b.classList.add("wrong");
+        const fb = document.getElementById("test-fb");
+        fb.className = "fb " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "Correct." : "Correct answer: " + q.answer;
+        document.getElementById("test-next").disabled = false;
+      });
+      box.appendChild(b);
+    });
+    document.getElementById("test-next").onclick = () => { qIndex += 1; showQuestion(); };
+  }
+
+  buildQueue();
+  render();
+})();
+
+/* ---------- hover translation with add-to-cards ---------- */
+(function () {
+  const ALLOWED = ".prose, .qtext, .option, .situation, .brief, .term, .passage, .summary-fb, .ru-text, .script-text, .transcript, .scenario";
+  const tip = document.createElement("div");
+  tip.id = "hover-tip";
+  tip.hidden = true;
+  tip.innerHTML = '<span class="ht-word"></span><span class="ht-trans"></span>' +
+    '<button type="button" class="ht-add">＋ В карточки</button>';
+  document.body.appendChild(tip);
+
+  const cache = new Map();
+  let timer = null;
+  let current = null;
+  let currentTrans = "";
+
+  function hide() { tip.hidden = true; }
+  function pos(x, y) {
+    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - 300)) + "px";
+    tip.style.top = Math.min(y + 18, window.innerHeight - 130) + "px";
+  }
+
+  function wordAt(x, y) {
+    let range = null;
+    if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) {
+      const p = document.caretPositionFromPoint(x, y);
+      if (p) { range = document.createRange(); range.setStart(p.offsetNode, p.offset); }
+    }
+    if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return null;
+    const node = range.startContainer;
+    const text = node.textContent || "";
+    const offset = Math.min(range.startOffset, text.length);
+    let start = offset; let end = offset;
+    while (start > 0 && /[A-Za-z'\-]/.test(text[start - 1])) start -= 1;
+    while (end < text.length && /[A-Za-z'\-]/.test(text[end])) end += 1;
+    const word = text.slice(start, end).replace(/^[-']+|[-']+$/g, "");
+    return word.length >= 3 ? word : null;
+  }
+
+  async function lookup(x, y) {
+    const word = wordAt(x, y);
+    if (!word) { hide(); return; }
+    if (document.body.dataset.lastHover === word && !tip.hidden) { pos(x, y); return; }
+    document.body.dataset.lastHover = word;
+    current = word;
+    tip.querySelector(".ht-word").textContent = word;
+    tip.querySelector(".ht-trans").textContent = "…";
+    tip.querySelector(".ht-add").hidden = true;
+    pos(x, y);
+    tip.hidden = false;
+
+    let translation = cache.get(word.toLowerCase());
+    if (translation === undefined) {
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: word }),
+        });
+        const data = await res.json();
+        translation = data.translation || "";
+      } catch (e) { translation = ""; }
+      cache.set(word.toLowerCase(), translation);
+    }
+    if (current !== word) return;
+    currentTrans = translation;
+    tip.querySelector(".ht-trans").textContent = translation || "перевод недоступен";
+    const add = tip.querySelector(".ht-add");
+    add.hidden = !translation;
+    add.disabled = false;
+    add.textContent = "＋ В карточки";
+    add.onclick = () => {
+      const added = window.addVocabCard ? window.addVocabCard(word, translation) : false;
+      add.textContent = added ? "✓ Добавлено" : "Уже в карточках";
+      add.disabled = true;
+    };
+  }
+
+  document.addEventListener("mousemove", (e) => {
+    if (e.target.closest && e.target.closest("#hover-tip")) return;
+    if (!e.target.closest || !e.target.closest(ALLOWED)) { hide(); return; }
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) { hide(); return; }
+    clearTimeout(timer);
+    const x = e.clientX; const y = e.clientY;
+    timer = setTimeout(() => lookup(x, y), 550);
+  });
+  document.addEventListener("scroll", hide, { passive: true });
+  document.addEventListener("mouseleave", hide);
 })();

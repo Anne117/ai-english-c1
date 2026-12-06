@@ -338,3 +338,58 @@ section[id] { scroll-margin-top: 84px; }
 .scenario { font-size: 16px; }
 .expressions { list-style: none; padding: 0; display: grid; gap: 8px; margin: 10px 0 18px; }
 .expressions li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 14px; }
+
+/* home blocks */
+.blocks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 28px 0 8px; }
+.block-card { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px; color: var(--ink); transition: border-color .15s, transform .15s; }
+.block-card:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.block-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.block-card b { font-size: 18px; letter-spacing: -.01em; }
+.block-card span:last-child { font-size: 13px; color: var(--muted); }
+
+/* flashcards */
+.cards-block { max-width: 640px; margin: 22px auto 0; }
+.cards-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.deck { perspective: 1400px; margin: 8px auto 18px; }
+.flashcard { position: relative; height: 320px; cursor: pointer; touch-action: pan-y; will-change: transform; }
+.flashcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 20px; }
+.fc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s ease; }
+.flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1px solid var(--line); border-radius: 20px; background: var(--card);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: 24px; text-align: center; box-shadow: 0 10px 30px var(--shadow); }
+.fc-back { transform: rotateY(180deg); background: var(--accent-soft); }
+.fc-term { font-size: clamp(24px, 6vw, 32px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.fc-hint { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+.fc-trans { font-size: clamp(20px, 5vw, 24px); font-weight: 650; line-height: 1.25; }
+.fc-meaning { font-size: 14px; color: var(--muted); max-width: 44ch; }
+.fc-example { font-size: 13px; font-style: italic; max-width: 44ch; }
+.fc-example:empty { display: none; }
+.deck-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.deck-progress { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.deck-empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+.flashcard.fly-left { transform: translateX(-120%) rotate(-12deg); opacity: 0; transition: transform .3s ease, opacity .3s ease; }
+.flashcard.fly-right { transform: translateX(120%) rotate(12deg); opacity: 0; transition: transform .3s ease, opacity .3s ease; }
+
+/* hover translation */
+#hover-tip { position: fixed; z-index: 55; background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 11px; box-shadow: 0 8px 24px var(--shadow); font-size: 13px;
+  max-width: 280px; display: flex; flex-direction: column; gap: 6px; }
+#hover-tip .ht-word { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+#hover-tip .ht-add, .sel-add { align-self: flex-start; border: 1px solid var(--line); background: var(--bg);
+  color: var(--accent); border-radius: 7px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+#hover-tip .ht-add:hover, .sel-add:hover { border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .blocks { grid-template-columns: 1fr 1fr; }
+  .flashcard { height: 300px; }
+}
+@media (max-width: 400px) { .blocks { grid-template-columns: 1fr; } }
+
+@media (max-width: 760px) {
+  .cards-toolbar { flex-wrap: wrap; }
+  .cards-toolbar .hint { flex-basis: 100%; order: 3; }
+  .cards-toolbar .primary, .cards-toolbar .ghost { flex: 1 1 auto; }
+}

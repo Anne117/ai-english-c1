@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Vocabulary cards{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Vocabulary · {{ count }} curated cards · your own words</p>
+  <h1>Words you can actually use.</h1>
+  <p class="lead">Swipe right if you know it, left if you don't. Tap a card to flip it and see the Russian
+     translation. Words you add while reading land in the same deck, and the test at the end asks only
+     about the ones you marked as remembered.</p>
+  <div class="stats">
+    <div><b id="stat-known">0</b><span>remembered</span></div>
+    <div><b id="stat-again">0</b><span>to review</span></div>
+    <div><b id="stat-left">0</b><span>left in deck</span></div>
+    <div><b>{{ count }}</b><span>curated cards</span></div>
+  </div>
+</section>
+
+<section class="block cards-block">
+  <div class="cards-toolbar">
+    <button class="ghost" id="cards-restart">Start over</button>
+    <button class="primary" id="cards-test">Пройти тест</button>
+    <span class="hint" id="cards-source">Deck: curated + your words</span>
+  </div>
+
+  <div class="deck" id="deck">
+    <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Flashcard: tap to flip">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <span class="fc-term" id="fc-term"></span>
+          <span class="fc-hint">tap to flip · swipe to decide</span>
+        </div>
+        <div class="fc-face fc-back">
+          <span class="fc-trans" id="fc-trans"></span>
+          <span class="fc-meaning" id="fc-meaning"></span>
+          <span class="fc-example" id="fc-example"></span>
+        </div>
+      </div>
+    </div>
+    <p class="deck-empty" id="deck-empty" hidden>Deck finished. Use the test below, or start over.</p>
+  </div>
+
+  <div class="deck-controls" id="deck-controls">
+    <button class="ghost sw-left" id="btn-again">← Не запомнил</button>
+    <button class="ghost" id="btn-flip">Перевернуть</button>
+    <button class="primary sw-right" id="btn-known">Запомнил →</button>
+  </div>
+  <p class="deck-progress" id="deck-progress"></p>
+</section>
+
+<section class="block test-block" id="test-block" hidden>
+  <h2 id="test-title">Test: words you remembered</h2>
+  <p class="hint" id="test-sub">Answer 10 questions. Each asks for the Russian meaning of a word you marked as remembered.</p>
+  <div class="q" id="test-question">
+    <p class="qtext" id="test-qtext"></p>
+    <div id="test-options" class="options"></div>
+    <p class="fb" id="test-fb"></p>
+  </div>
+  <div class="actions">
+    <button class="primary" id="test-next" disabled>Next →</button>
+    <span class="score" id="test-score"></span>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script id="vocab-data" type="application/json">{{ vocab|tojson }}</script>
+{% endblock %}

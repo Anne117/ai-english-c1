@@ -23,10 +23,9 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark"></span> AI English <span class="lvl">C1</span></a>
   <nav>
-    <a href="/">Catalog</a>
-    <a href="/drills">Case drills</a>
-    <a href="/business">Business cases</a>
-    <a href="/game">Interview game</a>
+    <a href="/">Lessons</a>
+    <a href="/cases">Cases</a>
+    <a href="/cards">Vocabulary</a>
     <a href="/skills">Skills lab</a>
   </nav>
   <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch colour theme">
@@ -38,6 +37,7 @@
   <span>Context-first English for AI engineers · C1</span>
   <span>Progress is stored in your browser. · Выделите слово для перевода; кнопка RU — объяснение по-русски.</span>
 </footer>
+{% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

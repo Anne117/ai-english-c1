@@ -1,0 +1,570 @@
+[
+  {
+    "id": "edge-compute-latency-budget",
+    "term": "latency budget",
+    "translation": "бюджет задержки",
+    "meaning": "the maximum time a request may take before the system fails its contract",
+    "example": "The perception model has a 30 ms latency budget on the target SoC.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "edge-compute-backhaul",
+    "term": "backhaul",
+    "translation": "транспортная сеть (от площадки к ядру)",
+    "meaning": "the network link between edge sites and the core network",
+    "example": "Intermittent backhaul makes cloud-only inference unreliable.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "edge-compute-power-envelope",
+    "term": "power envelope",
+    "translation": "энергетический/тепловой бюджет устройства",
+    "meaning": "the amount of power a device can dissipate",
+    "example": "Sustained inference pushes the device beyond its thermal envelope.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "edge-compute-quantisation",
+    "term": "quantisation",
+    "translation": "квантование (снижение точности весов)",
+    "meaning": "reducing numeric precision of weights and activations",
+    "example": "INT8 quantisation halved memory use with a 0.4-point accuracy drop.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "edge-compute-staged-rollout",
+    "term": "staged rollout",
+    "translation": "поэтапный выпуск",
+    "meaning": "releasing to a small share of devices before the fleet",
+    "example": "We use a staged rollout: one percent, then ten, then everything.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "edge-compute-distribution-shift",
+    "term": "distribution shift",
+    "translation": "сдвиг распределения данных",
+    "meaning": "input data drifting away from the training distribution",
+    "example": "Telemetry flagged a distribution shift after the lens was replaced.",
+    "lesson": "Edge Compute and AI"
+  },
+  {
+    "id": "secrets-management-lease",
+    "term": "lease",
+    "translation": "краткосрочный мандат доступа к секрету",
+    "meaning": "a time-limited grant of access to a secret",
+    "example": "The token is issued as a 15-minute lease.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "secrets-management-workload-identity",
+    "term": "workload identity",
+    "translation": "идентичность рабочей нагрузки",
+    "meaning": "a verifiable identity assigned to a running service",
+    "example": "We bind each deployment to its Kubernetes service account.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "secrets-management-rotation",
+    "term": "rotation",
+    "translation": "ротация (плановое обновление секрета)",
+    "meaning": "replacing a credential on a schedule or on demand",
+    "example": "Rotation happens every 24 hours without downtime.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "secrets-management-revocation",
+    "term": "revocation",
+    "translation": "отзыв (немедленная отмена доступа)",
+    "meaning": "invalidating a credential before it expires",
+    "example": "Revocation propagates within seconds.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "secrets-management-least-privilege",
+    "term": "least privilege",
+    "translation": "минимальные привилегии",
+    "meaning": "granting only the permissions required for the task",
+    "example": "The inference service can read one prefix, not the whole bucket.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "secrets-management-secret-sprawl",
+    "term": "secret sprawl",
+    "translation": "разрастание секретов (дублирование по системам)",
+    "meaning": "uncontrolled duplication of credentials across systems",
+    "example": "A vault cut secret sprawl from hundreds of copies to a single path.",
+    "lesson": "Secrets Management for AI Networks"
+  },
+  {
+    "id": "efficient-inference-continuous-batching",
+    "term": "continuous batching",
+    "translation": "непрерывная батчизация (подмешивание запросов в батч)",
+    "meaning": "adding new requests to a batch at each decoding step",
+    "example": "Continuous batching kept GPU utilisation above 80%.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "efficient-inference-kv-cache",
+    "term": "KV cache",
+    "translation": "кэш ключей и значений (KV-кэш)",
+    "meaning": "stored key/value tensors that avoid recomputing attention",
+    "example": "Long contexts dominate KV cache usage.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "efficient-inference-tail-latency",
+    "term": "tail latency",
+    "translation": "хвостовая задержка (p95/p99)",
+    "meaning": "latency at a high percentile, such as p95 or p99",
+    "example": "Throughput rose, but p99 tail latency doubled.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "efficient-inference-error-budget",
+    "term": "error budget",
+    "translation": "бюджет ошибок",
+    "meaning": "the allowed amount of failure within an SLO",
+    "example": "The rollout burned 40% of the error budget in an hour.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "efficient-inference-prefix-caching",
+    "term": "prefix caching",
+    "translation": "кэширование общего префикса промпта",
+    "meaning": "reusing computation for shared prompt prefixes",
+    "example": "Prefix caching cut time-to-first-token for system prompts.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "efficient-inference-preemption",
+    "term": "preemption",
+    "translation": "вытеснение запроса (прерывание ради ресурсов)",
+    "meaning": "interrupting a request to free resources",
+    "example": "Under memory pressure the scheduler preempts low-priority requests.",
+    "lesson": "Efficient and Scalable AI Inference"
+  },
+  {
+    "id": "uncertainty-point-estimate",
+    "term": "point estimate",
+    "translation": "точечная оценка",
+    "meaning": "a single value used to estimate an unknown quantity",
+    "example": "The point estimate was 84.5% with a wide interval.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "uncertainty-confidence-interval",
+    "term": "confidence interval",
+    "translation": "доверительный интервал",
+    "meaning": "a range that would contain the true value in most repeated samples",
+    "example": "The interval spans 83.0–86.0%.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "uncertainty-calibration",
+    "term": "calibration",
+    "translation": "калибровка (соответствие вероятностей частотам)",
+    "meaning": "agreement between predicted probabilities and observed frequencies",
+    "example": "The model is accurate but poorly calibrated at high confidence.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "uncertainty-expected-calibration-error",
+    "term": "expected calibration error",
+    "translation": "ожидаемая ошибка калибровки (ECE)",
+    "meaning": "average gap between confidence and accuracy across bins",
+    "example": "ECE dropped after temperature scaling.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "uncertainty-annotator-disagreement",
+    "term": "annotator disagreement",
+    "translation": "расхождение разметчиков",
+    "meaning": "difference between human labellers on the same item",
+    "example": "Annotator disagreement limits the achievable ceiling.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "uncertainty-asymmetric-cost",
+    "term": "asymmetric cost",
+    "translation": "асимметричная стоимость ошибок",
+    "meaning": "when one kind of error is more expensive than another",
+    "example": "Missing a fraud costs more than a false alarm.",
+    "lesson": "Quantifying Uncertainty in ML Measurements"
+  },
+  {
+    "id": "llm-evaluation-contamination",
+    "term": "contamination",
+    "translation": "загрязнение теста (утечка тестовых данных в обучение)",
+    "meaning": "test data appearing in training data",
+    "example": "Contamination inflated the reported score.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "llm-evaluation-llm-as-judge",
+    "term": "LLM-as-judge",
+    "translation": "оценка моделью-судьёй (LLM-as-judge)",
+    "meaning": "using a model to score another model's output",
+    "example": "An LLM-as-judge ranked the variants.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "llm-evaluation-human-evaluation",
+    "term": "human evaluation",
+    "translation": "экспертная оценка людьми",
+    "meaning": "structured assessment by people who own the task",
+    "example": "Human evaluation disagreed with the automatic score.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "llm-evaluation-inter-rater-agreement",
+    "term": "inter-rater agreement",
+    "translation": "согласие между оценщиками",
+    "meaning": "how often independent raters agree",
+    "example": "Agreement was high on correctness, low on style.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "llm-evaluation-task-specific-metric",
+    "term": "task-specific metric",
+    "translation": "метрика под конкретную задачу",
+    "meaning": "a measure tied to the product decision",
+    "example": "Edit distance after correction is our task metric.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "llm-evaluation-saturation",
+    "term": "saturation",
+    "translation": "насыщение (бенчмарк перестаёт различать модели)",
+    "meaning": "a benchmark becoming too easy to discriminate",
+    "example": "The test saturated once scores passed 95%.",
+    "lesson": "Evaluating LLM Systems: Benchmarks and Beyond"
+  },
+  {
+    "id": "ml-incident-response-incident-commander",
+    "term": "incident commander",
+    "translation": "руководитель инцидента",
+    "meaning": "the person coordinating response and communication",
+    "example": "The incident commander owned the status updates.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "ml-incident-response-last-known-good",
+    "term": "last known-good",
+    "translation": "последняя заведомо рабочая версия",
+    "meaning": "the most recent artefact known to behave correctly",
+    "example": "We reverted to the last known-good model within minutes.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "ml-incident-response-blast-radius",
+    "term": "blast radius",
+    "translation": "радиус поражения (масштаб последствий)",
+    "meaning": "the scope of impact",
+    "example": "Canary deployment limited the blast radius to 2% of traffic.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "ml-incident-response-detection-time",
+    "term": "detection time",
+    "translation": "время обнаружения",
+    "meaning": "time from fault onset to alert",
+    "example": "Detection time was 40 minutes, longer than the SLO.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "ml-incident-response-mitigation",
+    "term": "mitigation",
+    "translation": "снижение воздействия (до поиска причины)",
+    "meaning": "an action that reduces impact before root cause is known",
+    "example": "Mitigation preceded the root-cause analysis.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "ml-incident-response-postmortem",
+    "term": "postmortem",
+    "translation": "разбор инцидента без поиска виноватых",
+    "meaning": "a blameless review after an incident",
+    "example": "The postmortem separated detection, diagnosis and mitigation.",
+    "lesson": "Incident Response for ML Services"
+  },
+  {
+    "id": "data-contracts-data-contract",
+    "term": "data contract",
+    "translation": "контракт данных",
+    "meaning": "an agreed, enforceable description of data a producer supplies",
+    "example": "The contract pins schema, semantics and freshness.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "data-contracts-freshness",
+    "term": "freshness",
+    "translation": "свежесть данных",
+    "meaning": "how recent the data is when it arrives",
+    "example": "The freshness SLA is one hour.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "data-contracts-null-rate",
+    "term": "null rate",
+    "translation": "доля пропусков",
+    "meaning": "share of missing values in a field",
+    "example": "Null rate above 2% fails the check.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "data-contracts-schema-evolution",
+    "term": "schema evolution",
+    "translation": "эволюция схемы",
+    "meaning": "changing a schema without breaking consumers",
+    "example": "Adding an optional field is safe evolution.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "data-contracts-lineage",
+    "term": "lineage",
+    "translation": "происхождение и путь данных (lineage)",
+    "meaning": "the path data takes from source to consumption",
+    "example": "Lineage showed which model consumed the broken table.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "data-contracts-deprecation",
+    "term": "deprecation",
+    "translation": "вывод из эксплуатации (с окном предупреждения)",
+    "meaning": "phasing out a field or contract in a controlled way",
+    "example": "We announced a two-quarter deprecation window.",
+    "lesson": "Data Contracts and Pipeline Reliability"
+  },
+  {
+    "id": "risk-communication-residual-risk",
+    "term": "residual risk",
+    "translation": "остаточный риск",
+    "meaning": "risk remaining after controls are applied",
+    "example": "Residual risk fell after manual review was added.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "risk-communication-likelihood",
+    "term": "likelihood",
+    "translation": "вероятность",
+    "meaning": "probability that a failure occurs",
+    "example": "Likelihood is low; impact is severe.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "risk-communication-control",
+    "term": "control",
+    "translation": "мера контроля / защитная мера",
+    "meaning": "a measure that reduces risk",
+    "example": "Human review is a compensating control.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "risk-communication-accountable",
+    "term": "accountable",
+    "translation": "ответственный (с правом принятия решения)",
+    "meaning": "the person who owns the decision and its consequences",
+    "example": "Every risk has a named accountable owner.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "risk-communication-falsification-condition",
+    "term": "falsification condition",
+    "translation": "условие опровержения оценки",
+    "meaning": "evidence that would prove the assessment wrong",
+    "example": "A drift alarm above 5% would falsify our assumption.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "risk-communication-false-precision",
+    "term": "false precision",
+    "translation": "ложная точность",
+    "meaning": "numbers that imply more certainty than exists",
+    "example": "A five-colour matrix gave false precision.",
+    "lesson": "Communicating AI Risk to Stakeholders"
+  },
+  {
+    "id": "agent-architecture-workflow",
+    "term": "workflow",
+    "translation": "жёстко заданный сценарий (workflow)",
+    "meaning": "a fixed sequence of steps with model calls inside",
+    "example": "The extraction step is a workflow, not an agent.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "agent-architecture-routing",
+    "term": "routing",
+    "translation": "маршрутизация запроса по типу",
+    "meaning": "classifying an input and sending it to a specialised path",
+    "example": "Routing sends billing questions to a different prompt.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "agent-architecture-orchestrator-worker",
+    "term": "orchestrator-worker",
+    "translation": "оркестратор и исполнители",
+    "meaning": "a lead model that splits work across helper models",
+    "example": "The orchestrator assigns one section to each worker.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "agent-architecture-evaluator-optimizer",
+    "term": "evaluator-optimizer",
+    "translation": "генератор и критик (evaluator-optimizer)",
+    "meaning": "a generator paired with a critic that scores and requests revisions",
+    "example": "The evaluator-optimizer loop stopped after two revisions.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "agent-architecture-error-compounding",
+    "term": "error compounding",
+    "translation": "накопление ошибок",
+    "meaning": "mistakes accumulating across steps",
+    "example": "Long trajectories increase error compounding.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "agent-architecture-autonomy",
+    "term": "autonomy",
+    "translation": "автономность (свобода выбирать шаги)",
+    "meaning": "the system's freedom to choose its own steps",
+    "example": "Bounded autonomy with a step limit kept costs predictable.",
+    "lesson": "Agent Architecture and Orchestration"
+  },
+  {
+    "id": "rag-agent-eval-recall-k",
+    "term": "recall@k",
+    "translation": "полнота в топ-k (recall@k)",
+    "meaning": "share of relevant documents found in the top k results",
+    "example": "Recall@5 fell to 0.71 after the index rebuild.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "rag-agent-eval-groundedness",
+    "term": "groundedness",
+    "translation": "обоснованность источниками (groundedness)",
+    "meaning": "the degree to which claims are supported by retrieved context",
+    "example": "Groundedness dropped when the context window was truncated.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "rag-agent-eval-trajectory",
+    "term": "trajectory",
+    "translation": "траектория выполнения (последовательность шагов)",
+    "meaning": "the sequence of steps and tool calls an agent takes",
+    "example": "The trajectory was inefficient but the answer was correct.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "rag-agent-eval-tool-call-accuracy",
+    "term": "tool-call accuracy",
+    "translation": "точность вызовов инструментов",
+    "meaning": "share of calls with the right tool and arguments",
+    "example": "Tool-call accuracy was 0.93 on the test set.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "rag-agent-eval-judge-calibration",
+    "term": "judge calibration",
+    "translation": "калибровка модели-судьи",
+    "meaning": "agreement between a model judge and human labels",
+    "example": "Judge calibration was 0.81 on 300 labelled pairs.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "rag-agent-eval-regression-suite",
+    "term": "regression suite",
+    "translation": "набор регрессионных тестов",
+    "meaning": "a fixed set of cases re-run on every change",
+    "example": "Every retrieval change runs the 400-case regression suite.",
+    "lesson": "Evaluating RAG and Agentic Systems"
+  },
+  {
+    "id": "prompt-injection-indirect-prompt-injection",
+    "term": "indirect prompt injection",
+    "translation": "косвенная промпт-инъекция (через данные)",
+    "meaning": "malicious instructions hidden in content the agent reads",
+    "example": "The PDF contained an indirect injection targeting the mail tool.",
+    "lesson": "Prompt Injection and Agent Security"
+  },
+  {
+    "id": "prompt-injection-excessive-agency",
+    "term": "excessive agency",
+    "translation": "избыточные полномочия агента",
+    "meaning": "permissions broader than the task requires",
+    "example": "Excessive agency turned a summariser into a data-exfiltration path.",
+    "lesson": "Prompt Injection and Agent Security"
+  },
+  {
+    "id": "prompt-injection-human-in-the-loop",
+    "term": "human-in-the-loop",
+    "translation": "человек в контуре принятия решения",
+    "meaning": "a person approves consequential actions",
+    "example": "Payments require human-in-the-loop approval.",
+    "lesson": "Prompt Injection and Agent Security"
+  },
+  {
+    "id": "prompt-injection-tool-allowlist",
+    "term": "tool allowlist",
+    "translation": "белый список инструментов",
+    "meaning": "an explicit list of tools an agent may call",
+    "example": "The allowlist excludes shell access entirely.",
+    "lesson": "Prompt Injection and Agent Security"
+  },
+  {
+    "id": "prompt-injection-data-exfiltration",
+    "term": "data exfiltration",
+    "translation": "утечка данных (вынос наружу)",
+    "meaning": "unauthorised transfer of data outside the system",
+    "example": "Egress rules blocked exfiltration to unknown domains.",
+    "lesson": "Prompt Injection and Agent Security"
+  },
+  {
+    "id": "production-readiness-production-readiness-review",
+    "term": "production readiness review",
+    "translation": "ревью готовности к production",
+    "meaning": "a structured assessment before a service carries real load",
+    "example": "The review blocked launch until capacity was proven.",
+    "lesson": "AI Production Readiness and Business Case"
+  },
+  {
+    "id": "production-readiness-sli-slo",
+    "term": "SLI / SLO",
+    "translation": "SLI и SLO — индикатор и целевой уровень сервиса",
+    "meaning": "a measured indicator and the target for it",
+    "example": "The p99 latency SLO is 900 ms.",
+    "lesson": "AI Production Readiness and Business Case"
+  },
+  {
+    "id": "production-readiness-capacity-planning",
+    "term": "capacity planning",
+    "translation": "планирование мощности",
+    "meaning": "ensuring resources match expected and peak demand",
+    "example": "Capacity planning assumed a 3x peak.",
+    "lesson": "AI Production Readiness and Business Case"
+  },
+  {
+    "id": "production-readiness-cost-per-successful-request",
+    "term": "cost per successful request",
+    "translation": "стоимость одного успешного запроса",
+    "meaning": "total cost divided by requests that met the quality bar",
+    "example": "Cost per successful request rose after retries were added.",
+    "lesson": "AI Production Readiness and Business Case"
+  },
+  {
+    "id": "production-readiness-fault-tolerance",
+    "term": "fault tolerance",
+    "translation": "отказоустойчивость",
+    "meaning": "the ability to keep serving when components fail",
+    "example": "Fault tolerance was tested by killing a GPU node.",
+    "lesson": "AI Production Readiness and Business Case"
+  },
+  {
+    "id": "production-readiness-business-case",
+    "term": "business case",
+    "translation": "экономическое обоснование",
+    "meaning": "the argument connecting cost and risk to value",
+    "example": "The business case depended on reducing manual review.",
+    "lesson": "AI Production Readiness and Business Case"
+  }
+]

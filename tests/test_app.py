@@ -333,3 +333,34 @@ def test_business_shape_and_randomisation():
         sentences = [s for s in case["scenario"].replace("?", ".").split(".") if s.strip()]
         assert 5 <= len(sentences) <= 7
         assert case["difficulty"] in {"Intermediate", "Advanced"}
+
+
+# ---------- vocabulary cards ----------
+
+from app import VOCAB  # noqa: E402
+
+
+def test_cards_page(client):
+    res = client.get("/cards")
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert "Vocabulary" in html
+    assert 'id="vocab-data"' in html
+    assert VOCAB[0]["term"] in html
+
+
+def test_cases_hub(client):
+    res = client.get("/cases")
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert "/drills" in html and "/business" in html and "/game" in html
+
+
+def test_vocab_shape():
+    assert len(VOCAB) >= 60
+    ids = [c["id"] for c in VOCAB]
+    terms = [c["term"].lower() for c in VOCAB]
+    assert len(ids) == len(set(ids))
+    assert len(terms) == len(set(terms))
+    for card in VOCAB:
+        assert card["term"] and card["translation"] and card["meaning"]
