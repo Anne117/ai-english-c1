@@ -26,6 +26,16 @@ makes it precise.
 | Incident Response for ML Services | Operations | 45 min | Paid |
 | Data Contracts and Pipeline Reliability | Data | 45 min | Paid |
 | Communicating AI Risk to Stakeholders | Governance | 40 min | Paid |
+| Agent Architecture and Orchestration | Architecture | 60 min | Paid |
+| Evaluating RAG and Agentic Systems | Evaluation | 60 min | Paid |
+| Prompt Injection and Agent Security | Security | 60 min | Paid |
+| AI Production Readiness and Business Case | Operations | 60 min | Paid |
+
+The four newest lessons add a **reading-for-argument** block (main thesis, inference, claim /
+evidence / assumption), a **trade-off comparison**, a **100-word executive summary** with a live
+word counter, and a **sources** section pointing to the original material.
+
+![Reading and argument](docs/reading.png)
 
 ## What a lesson contains
 
@@ -33,11 +43,14 @@ makes it precise.
 2. **Glossary in use** — term, meaning, collocation and an example sentence.
 3. **Comprehension** — five multiple-choice questions with explanations.
 4. **Precision** — five cloze items targeting the exact verb or noun an engineer would use.
-5. **Production** — rewrite/explain tasks with model answers.
-6. **Stretch (C2)** — two register-shift tasks per lesson: regulator, board, customer, incident
+5. **Reading for argument** — main thesis, inference, and claim / evidence / assumption.
+6. **Production** — rewrite/explain tasks with model answers.
+7. **Trade-off** — take a position between architectures or priorities and justify it.
+8. **Executive summary** — compress the lesson to 100 words with a live counter.
+9. **Stretch (C2)** — two register-shift tasks per lesson: regulator, board, customer, incident
    review, contract clause. The target is accurate hedging, not longer sentences.
-7. **Speaking** — two prompts for a self-recording or a language partner.
-8. **Takeaways** — the four points worth remembering.
+10. **Speaking** — two prompts for a self-recording or a language partner.
+11. **Takeaways** — the four points worth remembering.
 
 ![Lesson](docs/lesson.png)
 
@@ -65,6 +78,22 @@ three options fails, and a one-line takeaway. After eight rounds the player gets
 
 ![Case](docs/case.png)
 
+## Skills lab
+
+![Skills lab](docs/skills.png)
+
+- **Listening** — two technical talk excerpts read aloud by the browser's speech synthesis, three
+  questions each, transcript hidden until you answer.
+- **Timed case study** — two 15-minute cases with a live countdown, model answer and rubric.
+- **Speaking** — three prompts with a recorder (MediaRecorder), playback and a self-assessment
+  checklist.
+
+## Sources
+
+Lessons are original scenarios written for this course; the source list in each lesson points to
+the material that informed the topic. No article, course or documentation page is copied into the
+repository.
+
 ## Run
 
 ```bash
@@ -79,7 +108,8 @@ python app.py            # http://127.0.0.1:8097
   per-item feedback.
 - `POST /api/game/check/<case_id>` with `{"answer": 0}` returns the verdict, the correct option,
   the explanation, the takeaway and why each wrong option fails.
-- `GET /healthz` — liveness, lesson count and case count.
+- `POST /api/skills/listening/<id>` with `{"answers": {"0": 1, ...}}` scores listening questions.
+- `GET /healthz` — liveness, lesson, case and listening counts.
 
 ## Tests
 
@@ -87,9 +117,9 @@ python app.py            # http://127.0.0.1:8097
 python -m pytest tests -q
 ```
 
-Covers catalog rendering, every lesson page, every case page, 404s, a perfect and an empty lesson
-check, game verdicts for right and wrong answers, the result page, and the shape of every lesson
-(5 quiz items, 5 cloze items, 2 stretch tasks) and case (4 options, 3 distractors, one answer).
+Covers catalog rendering, every lesson and case page, 404s, lesson checks (including reading and
+argument items), game verdicts, the result page, the skills lab, listening scoring, and the shape of
+every lesson (5 quiz, 5 cloze, 2 stretch) and case (4 options, 3 distractors, one answer).
 
 ## Limitations
 
@@ -99,12 +129,14 @@ check, game verdicts for right and wrong answers, the result page, and the shape
 
 ## Кратко по-русски
 
-Интерактивный курс английского C1–C2 для ИИ-инженеров: восемь уроков про реальные рабочие
-ситуации — инференс, инциденты, секреты, оценка качества, неопределённость и коммуникация
-рисков. В каждом уроке контекст, глоссарий с коллокациями, тест, cloze, задания на пересказ,
-C2-блок на смену регистра и вопросы для говорения. Отдельно — бизнес-игра «собеседование»:
-восемь кейсов, по четыре похожих варианта, один сильный ход и разбор, почему остальные не
-подходят. В конце — ранг и результаты по раундам. Прогресс хранится в браузере.
+Интерактивный курс английского C1–C2 для ИИ-инженеров: двенадцать уроков про реальные рабочие
+ситуации — инференс, инциденты, секреты, оценка качества, неопределённость, архитектура агентов,
+RAG-оценка, prompt injection и production readiness. В каждом уроке контекст, глоссарий,
+тест, cloze, поиск главного тезиса и вывода, разбор claim/evidence/assumption, сравнение
+trade-off, сжатие до 100 слов, C2-блок на смену регистра и вопросы для говорения. Отдельно —
+бизнес-игра «собеседование»: восемь кейсов, по четыре похожих варианта, один сильный ход и разбор,
+почему остальные не подходят; и Skills lab: аудирование, кейс на 15 минут и запись речи.
+Прогресс хранится в браузере.
 
 ## License
 

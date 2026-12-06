@@ -54,8 +54,46 @@
     <span id="score" class="score"></span>
   </div>
 
+  {% if lesson.thesis or lesson.inference or lesson.argument %}
   <section class="block">
-    <h2>5. Production</h2>
+    <h2>5. Reading for argument</h2>
+    {% if lesson.thesis %}
+    <div class="q" data-q="thesis">
+      <p class="qtext"><b>Main thesis.</b> {{ lesson.thesis.question }}</p>
+      {% for opt in lesson.thesis.options %}
+      <label class="opt"><input type="radio" name="thesis" value="{{ loop.index0 }}"> {{ opt }}</label>
+      {% endfor %}
+      <p class="fb" data-fb="thesis"></p>
+    </div>
+    {% endif %}
+    {% if lesson.inference %}
+    <div class="q" data-q="inference">
+      <p class="qtext"><b>Inference.</b> {{ lesson.inference.question }}</p>
+      {% for opt in lesson.inference.options %}
+      <label class="opt"><input type="radio" name="inference" value="{{ loop.index0 }}"> {{ opt }}</label>
+      {% endfor %}
+      <p class="fb" data-fb="inference"></p>
+    </div>
+    {% endif %}
+    {% if lesson.argument %}
+    <div class="argument">
+      <p class="passage">“{{ lesson.argument.passage }}”</p>
+      {% for a in lesson.argument.questions %}
+      <div class="q" data-q="arg{{ loop.index0 }}">
+        <p class="qtext"><span class="tag">{{ a.label }}</span> {{ a.question }}</p>
+        {% for opt in a.options %}
+        <label class="opt"><input type="radio" name="arg{{ loop.index0 }}" value="{{ loop.index0 }}"> {{ opt }}</label>
+        {% endfor %}
+        <p class="fb" data-fb="arg{{ loop.index0 }}"></p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="block">
+    <h2>6. Production</h2>
     {% for p in lesson.production %}
     <div class="task">
       <p class="qtext">{{ p.task }}</p>
@@ -65,8 +103,32 @@
     {% endfor %}
   </section>
 
+  {% if lesson.tradeoff %}
+  <section class="block">
+    <h2>7. Trade-off comparison</h2>
+    <div class="task">
+      <p class="qtext">{{ lesson.tradeoff.task }}</p>
+      <textarea rows="5" placeholder="Take a position and justify it…"></textarea>
+      <details><summary>Model answer</summary><p>{{ lesson.tradeoff.model }}</p></details>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if lesson.summary_task %}
+  <section class="block">
+    <h2>8. Executive summary</h2>
+    <p class="hint">Compress the lesson to {{ lesson.summary_task.limit }} words. Dense, no filler, no new claims.</p>
+    <div class="task">
+      <p class="qtext">{{ lesson.summary_task.task }}</p>
+      <textarea rows="5" class="summary-input" data-limit="{{ lesson.summary_task.limit }}" placeholder="Your summary…"></textarea>
+      <p class="wordcount"><span>0</span> / {{ lesson.summary_task.limit }} words</p>
+      <details><summary>Model answer</summary><p>{{ lesson.summary_task.model }}</p></details>
+    </div>
+  </section>
+  {% endif %}
+
   <section class="block stretch">
-    <h2>6. Stretch (C2): register and nuance</h2>
+    <h2>9. Stretch (C2): register and nuance</h2>
     <p class="hint">Rewrite each line for the audience given. Aim for accurate hedging, not longer sentences.</p>
     {% for p in lesson.stretch %}
     <div class="task">
@@ -78,7 +140,7 @@
   </section>
 
   <section class="block">
-    <h2>7. Speaking</h2>
+    <h2>10. Speaking</h2>
     <ul class="speak">{% for s in lesson.speaking %}<li>{{ s }}</li>{% endfor %}</ul>
   </section>
 
@@ -86,5 +148,15 @@
     <h2>Takeaways</h2>
     <ul>{% for t in lesson.takeaways %}<li>{{ t }}</li>{% endfor %}</ul>
   </section>
+
+  {% if lesson.sources %}
+  <section class="block sources">
+    <h2>Sources &amp; further reading</h2>
+    <p class="hint">Lessons are original scenarios; these sources informed the topic and are worth reading in full.</p>
+    <ul>
+      {% for s in lesson.sources %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </article>
 {% endblock %}

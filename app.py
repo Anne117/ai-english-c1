@@ -11,6 +11,8 @@ LESSONS = json.loads((BASE / "data/lessons.json").read_text(encoding="utf-8"))
 BY_ID = {lesson["id"]: lesson for lesson in LESSONS}
 CASES = json.loads((BASE / "data/cases.json").read_text(encoding="utf-8"))
 CASE_BY_ID = {case["id"]: case for case in CASES}
+SKILLS = json.loads((BASE / "data/skills.json").read_text(encoding="utf-8"))
+LISTEN_BY_ID = {item["id"]: item for item in SKILLS["listening"]}
 
 app = Flask(__name__)
 
@@ -53,7 +55,23 @@ def check(lesson_id: str):
         score += int(ok)
         results.append({"id": c["id"], "ok": ok, "correct": c["answer"],
                         "explanation": c.get("explanation", "")})
-    total = len(item["quiz"]) + len(item["cloze"])
+
+    reading = []
+    if item.get("thesis"):
+        reading.append(("thesis", item["thesis"]))
+    if item.get("inference"):
+        reading.append(("inference", item["inference"]))
+    if item.get("argument"):
+        for i, a in enumerate(item["argument"]["questions"]):
+            reading.append((f"arg{i}", a))
+    for key, obj in reading:
+        given = answers.get(key)
+        ok = given == obj["answer"]
+        score += int(ok)
+        results.append({"id": key, "ok": ok, "correct": obj["answer"],
+                        "explanation": obj.get("explanation", "")})
+
+    total = len(item["quiz"]) + len(item["cloze"]) + len(reading)
     return jsonify({"score": score, "total": total,
                     "percent": round(score / total * 100) if total else 0,
                     "results": results})
@@ -101,9 +119,36 @@ def result():
     return render_template("result.html", first_id=CASES[0]["id"], cases=CASES)
 
 
+@app.get("/skills")
+def skills():
+    return render_template("skills.html", skills=SKILLS)
+
+
+@app.post("/api/skills/listening/<item_id>")
+def listening_check(item_id: str):
+    item = LISTEN_BY_ID.get(item_id)
+    if not item:
+        abort(404)
+    payload = request.get_json(silent=True) or {}
+    answers = payload.get("answers", {})
+    results = []
+    score = 0
+    for i, q in enumerate(item["questions"]):
+        given = answers.get(str(i))
+        ok = given == q["answer"]
+        score += int(ok)
+        results.append({"index": i, "ok": ok, "correct": q["answer"],
+                        "explanation": q["explanation"]})
+    total = len(item["questions"])
+    return jsonify({"score": score, "total": total,
+                    "percent": round(score / total * 100),
+                    "results": results})
+
+
 @app.get("/healthz")
 def healthz():
-    return {"ok": True, "lessons": len(LESSONS), "cases": len(CASES)}
+    return {"ok": True, "lessons": len(LESSONS), "cases": len(CASES),
+            "listening": len(SKILLS["listening"])}
 
 
 if __name__ == "__main__":

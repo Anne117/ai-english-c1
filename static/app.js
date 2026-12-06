@@ -209,3 +209,158 @@
     document.getElementById("rank-note").textContent = note;
   }
 })();
+
+/* ---------- reading, summary and skills lab ---------- */
+(function () {
+  /* word counter for executive summaries */
+  document.querySelectorAll(".summary-input").forEach((area) => {
+    const counter = area.parentElement.querySelector(".wordcount");
+    const limit = Number(area.dataset.limit || 100);
+    const update = () => {
+      const words = area.value.trim() ? area.value.trim().split(/\s+/).length : 0;
+      counter.querySelector("span").textContent = words;
+      counter.classList.toggle("over", words > limit);
+    };
+    area.addEventListener("input", update);
+    update();
+  });
+
+  /* listening: browser speech synthesis */
+  const listenCards = document.querySelectorAll(".listen-card");
+  if (!listenCards.length) return;
+
+  let current = null;
+  document.querySelectorAll(".listen-card").forEach((card) => {
+    const id = card.dataset.listening;
+    const play = card.querySelector(".play");
+    const rate = card.querySelector(".rate");
+
+    play.addEventListener("click", () => {
+      const text = card.querySelector(".transcript p").textContent;
+      if (!("speechSynthesis" in window)) {
+        play.textContent = "No voice available";
+        return;
+      }
+      if (current === id && speechSynthesis.speaking && !speechSynthesis.paused) {
+        speechSynthesis.pause();
+        play.textContent = "▶ Resume";
+        return;
+      }
+      if (current === id && speechSynthesis.paused) {
+        speechSynthesis.resume();
+        play.textContent = "⏸ Pause";
+        return;
+      }
+      speechSynthesis.cancel();
+      current = id;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-GB";
+      utter.rate = Number(rate.value);
+      utter.onend = () => { play.textContent = "▶ Play"; };
+      play.textContent = "⏸ Pause";
+      speechSynthesis.speak(utter);
+    });
+  });
+
+  document.querySelectorAll(".check-listen").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const card = btn.closest(".listen-card");
+      const id = card.dataset.listening;
+      const answers = {};
+      card.querySelectorAll(".listen-q").forEach((q) => {
+        const picked = q.querySelector("input[type=radio]:checked");
+        if (picked) answers[q.dataset.qi] = Number(picked.value);
+      });
+      const res = await fetch("/api/skills/listening/" + id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers }),
+      });
+      const data = await res.json();
+      const scoreEl = card.querySelector("[data-lscore]");
+      scoreEl.textContent = data.score + " / " + data.total;
+      scoreEl.style.color = data.percent >= 70 ? "var(--ok)" : "var(--bad)";
+      data.results.forEach((r) => {
+        const fb = card.querySelector('[data-lfb="' + r.index + '"]');
+        fb.className = "fb " + (r.ok ? "ok" : "bad");
+        fb.textContent = (r.ok ? "Correct. " : "Not quite. ") + r.explanation;
+      });
+    });
+  });
+
+  /* timed case study */
+  document.querySelectorAll(".case-study").forEach((box) => {
+    const btn = box.querySelector(".start-timer");
+    const display = box.querySelector(".timer");
+    const note = box.querySelector(".timer-note");
+    let ticking = null;
+    btn.addEventListener("click", () => {
+      if (ticking) { clearInterval(ticking); ticking = null; }
+      const total = Number(display.dataset.timer) * 60;
+      let left = total;
+      const paint = () => {
+        const m = Math.floor(left / 60);
+        const s = left % 60;
+        display.textContent = m + ":" + String(s).padStart(2, "0");
+        display.classList.toggle("warn", left <= 120);
+      };
+      paint();
+      note.textContent = "Timer running — no notes.";
+      ticking = setInterval(() => {
+        left -= 1;
+        paint();
+        if (left <= 0) {
+          clearInterval(ticking);
+          ticking = null;
+          note.textContent = "Time is up. Finish your sentence, then compare with the model.";
+        }
+      }, 1000);
+    });
+  });
+
+  /* speaking: record, play back, self-assess */
+  document.querySelectorAll(".speaking").forEach((box) => {
+    const rec = box.querySelector(".rec");
+    const stop = box.querySelector(".stop");
+    const status = box.querySelector(".rec-status");
+    const audio = box.querySelector(".playback");
+    const seconds = Number(box.dataset.seconds || 90);
+    let recorder = null;
+    let chunks = [];
+    let timeout = null;
+
+    rec.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        status.textContent = "Recording is not supported here — use the timer and speak aloud.";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(chunks, { type: "audio/webm" });
+          audio.src = URL.createObjectURL(blob);
+          audio.hidden = false;
+          status.textContent = "Recorded. Listen back and tick the criteria you met.";
+        };
+        recorder.start();
+        rec.disabled = true;
+        stop.disabled = false;
+        status.textContent = "Recording… " + seconds + "s maximum.";
+        timeout = setTimeout(() => recorder && recorder.state === "recording" && recorder.stop(), seconds * 1000);
+      } catch (e) {
+        status.textContent = "Microphone blocked — use the timer and speak aloud.";
+      }
+    });
+
+    stop.addEventListener("click", () => {
+      clearTimeout(timeout);
+      if (recorder && recorder.state === "recording") recorder.stop();
+      rec.disabled = false;
+      stop.disabled = true;
+    });
+  });
+})();

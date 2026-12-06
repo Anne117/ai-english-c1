@@ -4,8 +4,8 @@
 <section class="hero">
   <p class="eyebrow">Context-first English · C1 · AI engineering</p>
   <h1>Understand the work, not just the words.</h1>
-  <p class="lead">Eight lessons built from real engineering situations: inference economics, incident response,
-     secrets management, evaluation, uncertainty and risk. Each lesson is a task, not a glossary.</p>
+  <p class="lead">{{ lessons|length }} lessons built from real engineering situations: inference economics, incident response,
+     secrets management, evaluation, uncertainty, agent architecture and risk. Each lesson is a task, not a glossary.</p>
   <div class="stats">
     <div><b>{{ lessons|length }}</b><span>lessons</span></div>
     <div><b>{{ (total_min / 60)|round(1) }} h</b><span>of material</span></div>
@@ -44,9 +44,9 @@
   <ol>
     <li><b>Context.</b> A short technical text at C1 — the language you actually meet at work.</li>
     <li><b>Glossary in use.</b> Terms with collocations and an example, not isolated translations.</li>
-    <li><b>Tasks.</b> Comprehension, cloze, rewriting and speaking — checked instantly.</li>
+    <li><b>Tasks.</b> Comprehension, cloze, main thesis, inference and argument analysis — checked instantly.</li>
+    <li><b>Production.</b> Rewrite, take a position in a trade-off, or compress the lesson to 100 words.</li>
     <li><b>Stretch (C2).</b> Register shifts: regulator, board, customer, incident review.</li>
-    <li><b>Production.</b> Write or say the answer, then compare with a model version.</li>
   </ol>
 </section>
 
@@ -58,5 +58,15 @@
        that explains why the other three fail. Finish all rounds to get a rank.</p>
   </div>
   <a class="primary btn-link" href="/game">Play the game →</a>
+</section>
+
+<section class="cta alt">
+  <div>
+    <p class="eyebrow">Skills lab · listening · timed cases · speaking</p>
+    <h2>Practise the other three skills</h2>
+    <p>Listen to a technical talk and answer under no notes, solve a 15-minute case against a rubric,
+       record a 90-second answer and score it yourself.</p>
+  </div>
+  <a class="primary btn-link" href="/skills">Open the lab →</a>
 </section>
 {% endblock %}

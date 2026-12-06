@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Skills lab{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Skills lab · listening · timed cases · speaking</p>
+  <h1>Train the skills an interview actually tests.</h1>
+  <p class="lead">Reading and argument work lives inside the lessons. Here are the three skills that need
+     a different format: listening to a technical talk, deciding under a clock, and saying it out loud.</p>
+</section>
+
+<section class="block">
+  <h2>1. Listening</h2>
+  <p class="hint">Press play, listen once without reading. Then answer and open the transcript to check what you missed.</p>
+  {% for item in skills.listening %}
+  <div class="listen-card" data-listening="{{ item.id }}">
+    <div class="listen-head">
+      <div>
+        <h3>{{ item.title }}</h3>
+        <p class="hint">{{ item.context }}</p>
+      </div>
+      <div class="listen-controls">
+        <button class="primary play" data-id="{{ item.id }}">▶ Play</button>
+        <select class="rate" aria-label="Speed">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.15">1.15×</option>
+        </select>
+      </div>
+    </div>
+    <div class="q">
+      {% for q in item.questions %}
+      {% set qi = loop.index0 %}
+      <div class="listen-q" data-qi="{{ qi }}">
+        <p class="qtext">{{ loop.index }}. {{ q.q }}</p>
+        {% for opt in q.options %}
+        <label class="opt"><input type="radio" name="{{ item.id }}-{{ qi }}" value="{{ loop.index0 }}"> {{ opt }}</label>
+        {% endfor %}
+        <p class="fb" data-lfb="{{ qi }}"></p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="actions">
+      <button class="primary check-listen" data-id="{{ item.id }}">Check listening</button>
+      <span class="score" data-lscore="{{ item.id }}"></span>
+    </div>
+    <details class="transcript"><summary>Transcript</summary><p>{{ item.script }}</p></details>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="block">
+  <h2>2. Timed case study</h2>
+  <p class="hint">Fifteen minutes, no notes. Write the answer, then compare with the model and the rubric.</p>
+  {% for c in skills.cases %}
+  <div class="case-study" data-case="{{ c.id }}">
+    <div class="case-head">
+      <h3>{{ c.title }}</h3>
+      <div class="timer" data-timer="{{ c.minutes }}">15:00</div>
+    </div>
+    <p class="prose">{{ c.brief }}</p>
+    <p class="qtext"><b>Task.</b> {{ c.task }}</p>
+    <textarea rows="9" placeholder="Your answer…"></textarea>
+    <div class="actions">
+      <button class="primary start-timer" data-id="{{ c.id }}">Start 15 minutes</button>
+      <span class="timer-note" data-note="{{ c.id }}"></span>
+    </div>
+    <details><summary>Model answer</summary><p>{{ c.model }}</p></details>
+    <details><summary>Rubric — what a strong answer does</summary>
+      <ul>{% for r in c.rubric %}<li>{{ r }}</li>{% endfor %}</ul>
+    </details>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="block">
+  <h2>3. Speaking</h2>
+  <p class="hint">Record yourself, listen back, and score against the criteria. No microphone? Use the timer and speak aloud.</p>
+  {% for s in skills.speaking %}
+  <div class="speaking" data-speaking="{{ s.id }}" data-seconds="{{ s.seconds }}">
+    <h3>{{ s.prompt }}</h3>
+    <p class="hint">Target: {{ s.seconds }} seconds.</p>
+    <div class="actions">
+      <button class="primary rec" data-id="{{ s.id }}">● Record</button>
+      <button class="ghost stop" data-id="{{ s.id }}" disabled>■ Stop</button>
+      <span class="rec-status" data-status="{{ s.id }}"></span>
+    </div>
+    <audio class="playback" data-audio="{{ s.id }}" controls hidden></audio>
+    <div class="criteria">
+      <p class="qtext"><b>Self-assessment</b></p>
+      {% for c in s.criteria %}
+      <label class="opt check"><input type="checkbox"> {{ c }}</label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

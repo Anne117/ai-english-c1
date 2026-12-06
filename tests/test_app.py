@@ -135,3 +135,65 @@ def test_lessons_have_stretch():
         assert len(lesson.get("stretch", [])) == 2
         for item in lesson["stretch"]:
             assert item["task"] and item["model"]
+
+
+# ---------- new lessons and skills lab ----------
+
+from app import SKILLS  # noqa: E402
+
+
+def test_new_lessons_have_argument_tasks(client):
+    ids = {"agent-architecture", "rag-agent-eval", "prompt-injection", "production-readiness"}
+    by_id = {lesson["id"]: lesson for lesson in LESSONS}
+    for lid in ids:
+        lesson = by_id[lid]
+        assert lesson["thesis"] and lesson["inference"] and lesson["argument"]
+        assert lesson["tradeoff"] and lesson["summary_task"]
+        assert len(lesson["sources"]) >= 1
+        res = client.get(f"/lesson/{lid}")
+        assert res.status_code == 200
+
+
+def test_reading_answers_are_scored(client):
+    lesson = next(l for l in LESSONS if l.get("thesis"))
+    answers = {"thesis": lesson["thesis"]["answer"], "inference": lesson["inference"]["answer"]}
+    for i, q in enumerate(lesson["argument"]["questions"]):
+        answers[f"arg{i}"] = q["answer"]
+    data = client.post(f"/api/check/{lesson['id']}", json={"answers": answers}).get_json()
+    assert data["score"] == 5
+    assert data["total"] >= 15
+
+
+def test_skills_page(client):
+    res = client.get("/skills")
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert "Skills lab" in html
+    for item in SKILLS["listening"]:
+        assert item["title"] in html
+    for case in SKILLS["cases"]:
+        assert case["title"] in html
+
+
+def test_listening_check(client):
+    item = SKILLS["listening"][0]
+    answers = {str(i): q["answer"] for i, q in enumerate(item["questions"])}
+    data = client.post(f"/api/skills/listening/{item['id']}", json={"answers": answers}).get_json()
+    assert data["score"] == data["total"] == 3
+    bad = client.post(f"/api/skills/listening/{item['id']}", json={"answers": {}}).get_json()
+    assert bad["score"] == 0
+
+
+def test_listening_404(client):
+    assert client.post("/api/skills/listening/nope", json={}).status_code == 404
+
+
+def test_skills_shape():
+    assert len(SKILLS["listening"]) >= 2
+    assert len(SKILLS["cases"]) >= 2
+    assert len(SKILLS["speaking"]) >= 2
+    for item in SKILLS["listening"]:
+        assert len(item["questions"]) == 3
+        assert item["script"]
+    for case in SKILLS["cases"]:
+        assert case["minutes"] == 15 and case["model"] and case["rubric"]
