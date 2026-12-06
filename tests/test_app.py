@@ -260,3 +260,16 @@ def test_theme_and_mobile_markup(client):
     assert 'id="theme-toggle"' in html
     assert "aieng-theme" in html
     assert 'name="viewport"' in html and "width=device-width" in html
+
+
+# ---------- translation ----------
+
+def test_translate_glossary(client):
+    data = client.post("/api/translate", json={"text": "latency budget"}).get_json()
+    assert data["source"] == "glossary"
+    assert "задержк" in data["translation"].lower()
+
+
+def test_translate_validation(client):
+    assert client.post("/api/translate", json={"text": ""}).status_code == 400
+    assert client.post("/api/translate", json={"text": "x" * 600}).status_code == 413

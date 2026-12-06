@@ -6,6 +6,7 @@
   <p class="eyebrow">Case drill · {{ drill.level }} · {{ drill.minutes }} min</p>
   <h1>{{ drill.title }}</h1>
   <p class="lead">{{ drill.intro }}</p>
+  <p class="translate-hint">Выделите слово или фразу — появится кнопка «Перевести». Кнопка <b>RU</b> рядом с объяснением показывает его по-русски.</p>
 
   {% for case in drill.cases %}
   {% set ci = loop.index0 %}

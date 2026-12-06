@@ -290,3 +290,41 @@ section[id] { scroll-margin-top: 84px; }
   .option:hover { border-color: var(--line); }
   nav a:hover { background: transparent; }
 }
+
+/* translation UI */
+.ru-btn {
+  margin-left: 8px; padding: 2px 7px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; cursor: pointer;
+  vertical-align: middle; line-height: 1.5;
+}
+.ru-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ru-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.ru-btn:disabled { opacity: .6; cursor: default; }
+.ru-text {
+  margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.55;
+}
+.ru-text[data-machine]::before {
+  content: "автоперевод · "; font-size: 10px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted);
+}
+#sel-btn {
+  position: fixed; z-index: 50; border: 0; border-radius: 8px;
+  background: var(--ink); color: var(--bg); padding: 8px 12px;
+  font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px var(--shadow);
+}
+#sel-popup {
+  position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translateX(-50%);
+  width: min(92vw, 480px); background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 14px 40px 14px 16px; box-shadow: 0 8px 30px var(--shadow);
+}
+.sel-src { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.sel-ru { font-size: 15px; line-height: 1.5; }
+.sel-close {
+  position: absolute; right: 8px; top: 6px; border: 0; background: transparent;
+  color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.sel-note { margin-top: 6px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+.translate-hint { font-size: 13px; color: var(--muted); margin: -8px 0 16px; }

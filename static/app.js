@@ -69,6 +69,7 @@
         fb.textContent = r.ok
           ? "Correct. " + (r.explanation || "")
           : "Not quite — correct: " + r.correct + ". " + (r.explanation || "");
+        if (window.attachRu) window.attachRu(fb);
       });
     } catch (e) {
       scoreEl.textContent = "Network error — try again.";
@@ -152,15 +153,21 @@
       });
       verdict.textContent = data.ok ? "Correct decision." : "Not the strongest move.";
       verdict.style.color = data.ok ? "var(--ok)" : "var(--bad)";
-      document.getElementById("why").textContent = data.explanation;
+      if (window.attachRu) window.attachRu(verdict);
+      const whyEl = document.getElementById("why");
+      whyEl.textContent = data.explanation;
+      if (window.attachRu) window.attachRu(whyEl);
       const list = document.getElementById("others-list");
       list.innerHTML = "";
       data.wrong.forEach((w) => {
         const li = document.createElement("li");
         li.innerHTML = "<b>" + "ABCD"[w.index] + ".</b> " + w.why;
         list.appendChild(li);
+        if (window.attachRu) window.attachRu(li);
       });
-      document.getElementById("takeaway").textContent = data.takeaway;
+      const takeEl = document.getElementById("takeaway");
+      takeEl.textContent = data.takeaway;
+      if (window.attachRu) window.attachRu(takeEl);
       document.getElementById("debrief").hidden = false;
       document.getElementById("debrief").scrollIntoView({ behavior: "smooth" });
       saveResult(id, data.ok, chosen);
@@ -317,6 +324,7 @@
         const fb = card.querySelector('[data-lfb="' + r.index + '"]');
         fb.className = "fb " + (r.ok ? "ok" : "bad");
         fb.textContent = (r.ok ? "Correct. " : "Not quite. ") + r.explanation;
+        if (window.attachRu) window.attachRu(fb);
       });
       wrap.hidden = data.score !== data.total;
     });
@@ -495,7 +503,7 @@
   const KEY = "aieng-c1-drills";
 
   /* index progress */
-  document.querySelectorAll("[data-drill]").forEach((el) => {
+  document.querySelectorAll(".done[data-drill]").forEach((el) => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "{}")[el.dataset.drill];
       if (saved) el.textContent = "✓ " + saved.score + "/" + saved.total;
@@ -549,13 +557,17 @@
         const verdict = debrief.querySelector(".verdict-line");
         verdict.textContent = r.ok ? "Correct decision." : "Not the strongest move.";
         verdict.style.color = r.ok ? "var(--ok)" : "var(--bad)";
-        debrief.querySelector(".why").textContent = r.explanation;
+        if (window.attachRu) window.attachRu(verdict);
+        const whyEl = debrief.querySelector(".why");
+        whyEl.textContent = r.explanation;
+        if (window.attachRu) window.attachRu(whyEl);
         const list = debrief.querySelector(".others-list");
         list.innerHTML = "";
         r.wrong.forEach((w) => {
           const li = document.createElement("li");
           li.innerHTML = "<b>" + "ABCD"[w.index] + ".</b> " + w.why;
           list.appendChild(li);
+          if (window.attachRu) window.attachRu(li);
         });
         debrief.hidden = false;
       });
@@ -608,4 +620,142 @@
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
+})();
+
+/* ---------- Russian translation: explanations and selected words ---------- */
+(function () {
+  const cache = new Map();
+
+  async function translate(text) {
+    const clean = text.trim();
+    if (!clean) return { translation: "" };
+    if (cache.has(clean)) return cache.get(clean);
+    let data = { translation: "", source: "machine" };
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean.slice(0, 480) }),
+      });
+      data = await res.json();
+    } catch (e) {
+      data = { translation: "" };
+    }
+    cache.set(clean, data);
+    return data;
+  }
+
+  /* Attach an RU toggle to an explanation block. */
+  window.attachRu = function (el) {
+    if (!el) return;
+    const text = el.textContent.replace(/\s*RU\s*$/, "").trim();
+    if (!text) return;
+    el.querySelectorAll(".ru-btn").forEach((b) => b.remove());
+    let sibling = el.nextElementSibling;
+    while (sibling && sibling.classList.contains("ru-text")) {
+      const next = sibling.nextElementSibling;
+      sibling.remove();
+      sibling = next;
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ru-btn";
+    btn.textContent = "RU";
+    btn.title = "Показать объяснение по-русски";
+    btn.setAttribute("aria-label", "Translate explanation into Russian");
+    btn.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      let out = el.nextElementSibling;
+      if (out && out.classList.contains("ru-text")) {
+        out.hidden = !out.hidden;
+        btn.classList.toggle("on", !out.hidden);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "…";
+      const data = await translate(text);
+      out = document.createElement("div");
+      out.className = "ru-text";
+      out.dataset.for = text;
+      out.textContent = data.translation || "Перевод недоступен — попробуйте ещё раз.";
+      if (data.source === "machine") out.dataset.machine = "1";
+      el.after(out);
+      btn.disabled = false;
+      btn.textContent = "RU";
+      btn.classList.add("on");
+    });
+    el.appendChild(document.createTextNode(" "));
+    el.appendChild(btn);
+  };
+
+  /* Selected words and phrases */
+  const selBtn = document.createElement("button");
+  selBtn.type = "button";
+  selBtn.id = "sel-btn";
+  selBtn.textContent = "Перевести";
+  selBtn.hidden = true;
+  document.body.appendChild(selBtn);
+
+  const pop = document.createElement("div");
+  pop.id = "sel-popup";
+  pop.hidden = true;
+  pop.innerHTML = '<div class="sel-src"></div><div class="sel-ru"></div><div class="sel-note"></div><button type="button" class="sel-close" aria-label="Close">×</button>';
+  document.body.appendChild(pop);
+
+  const ALLOWED = ".prose, .qtext, .option, .situation, .brief, .term, .passage, .summary-fb, .ru-text, .script-text, .transcript";
+  let pending = null;
+
+  function hideSel() {
+    selBtn.hidden = true;
+    pending = null;
+  }
+
+  function hidePopup() {
+    pop.hidden = true;
+  }
+
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(window.__selTimer);
+    window.__selTimer = setTimeout(() => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) { hideSel(); return; }
+      const text = sel.toString().trim();
+      if (!text || text.length > 160) { hideSel(); return; }
+      const node = sel.anchorNode;
+      const host = node && (node.nodeType === 1 ? node : node.parentElement);
+      if (!host || !host.closest(ALLOWED)) { hideSel(); return; }
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) return;
+      pending = text;
+      selBtn.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 150)) + "px";
+      selBtn.style.top = Math.min(rect.bottom + 8, window.innerHeight - 60) + "px";
+      selBtn.hidden = false;
+    }, 280);
+  });
+
+  selBtn.addEventListener("mousedown", (e) => e.preventDefault());
+  selBtn.addEventListener("click", async () => {
+    if (!pending) return;
+    const text = pending;
+    hideSel();
+    pop.hidden = false;
+    pop.querySelector(".sel-src").textContent = text;
+    pop.querySelector(".sel-ru").textContent = "…";
+    pop.style.left = "50%";
+    pop.style.transform = "translateX(-50%)";
+    pop.style.bottom = "20px";
+    const data = await translate(text);
+    pop.querySelector(".sel-ru").textContent = data.translation || "Перевод недоступен.";
+    const label = data.source === "glossary" ? "словарь курса" : "автоперевод";
+    pop.querySelector(".sel-note").textContent = label;
+  });
+
+  pop.querySelector(".sel-close").addEventListener("click", hidePopup);
+  document.addEventListener("mousedown", (e) => {
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== selBtn) hidePopup();
+  });
+  window.addEventListener("scroll", hideSel, { passive: true });
 })();

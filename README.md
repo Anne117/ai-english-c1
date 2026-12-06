@@ -115,6 +115,22 @@ a high objective score is not mistaken for C1 writing ability.
 - **Speaking** — three prompts with a recorder (MediaRecorder), playback and a five-dimension rubric
   (fluency, coherence, grammar, pronunciation, vocabulary) that produces a production score.
 
+## Russian support: explanations and selected words
+
+Every explanation — lesson feedback, game debrief, drill debrief, listening answer — has an **RU**
+button that reveals a Russian translation inline. The original English stays visible, so you can
+compare rather than replace.
+
+Select any word or phrase in a lesson, case or transcript and a **Перевести** button appears; it
+opens a popover with the translation. Domain terms are served from a curated glossary of 100+
+entries (`data/glossary_ru.json`); everything else goes through a translator and is labelled
+**автоперевод** so the difference is visible.
+
+![Russian explanation](docs/translate-ru.png)
+
+The endpoint is `POST /api/translate` with `{"text": "..."}`; results are cached in memory. Selected
+texts are capped at 480 characters.
+
 ## Responsive and dark theme
 
 The layout is built mobile-first for phones: the navigation scrolls horizontally, cards collapse to a
@@ -180,7 +196,7 @@ trade-off, сжатие до 100 слов, C2-блок на смену реги�
 почему остальные не подходят; Case drills — восемь наборов по три кейса (24 кейса) с разбором
 каждого варианта; и Skills lab: аудирование с закрытым до правильного ответа транскриптом, кейс
 на 15 минут с заблокированным таймером и запись речи с рубрикой. В уроках два счёта: objective
-(тесты, cloze, чтение) и production (самооценка письма и речи). Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
+(тесты, cloze, чтение) и production (самооценка письма и речи). Любое объяснение можно открыть по-русски кнопкой RU, а выделенное слово или фразу — перевести во всплывающем окне; термины берутся из словаря курса, остальное помечается как автоперевод. Сайт адаптирован под телефон и умеет тёмную тему: переключатель в шапке, выбор запоминается, при первом визите берётся системная тема. Прогресс хранится в браузере.
 
 ## License
 

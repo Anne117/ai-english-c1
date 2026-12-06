@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request
@@ -15,6 +17,8 @@ SKILLS = json.loads((BASE / "data/skills.json").read_text(encoding="utf-8"))
 LISTEN_BY_ID = {item["id"]: item for item in SKILLS["listening"]}
 DRILLS = json.loads((BASE / "data/drills.json").read_text(encoding="utf-8"))
 DRILL_BY_ID = {drill["id"]: drill for drill in DRILLS}
+GLOSSARY_RU = json.loads((BASE / "data/glossary_ru.json").read_text(encoding="utf-8"))
+TRANSLATION_CACHE: dict[str, str] = {}
 
 app = Flask(__name__)
 
@@ -186,6 +190,36 @@ def drill_check(drill_id: str):
     total = len(item["cases"])
     return jsonify({"score": score, "total": total,
                     "percent": round(score / total * 100), "results": results})
+
+
+@app.post("/api/translate")
+def translate():
+    payload = request.get_json(silent=True) or {}
+    text = " ".join(str(payload.get("text", "")).split())
+    if not text:
+        abort(400)
+    if len(text) > 480:
+        return jsonify({"error": "too_long", "translation": ""}), 413
+
+    key = text.lower()
+    if key in GLOSSARY_RU:
+        return jsonify({"translation": GLOSSARY_RU[key], "source": "glossary"})
+    if key in TRANSLATION_CACHE:
+        return jsonify({"translation": TRANSLATION_CACHE[key], "source": "machine", "cached": True})
+
+    query = urllib.parse.urlencode({"q": text, "langpair": "en|ru"})
+    url = "https://api.mymemory.translated.net/get?" + query
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        translated = (data.get("responseData") or {}).get("translatedText") or ""
+    except Exception:
+        return jsonify({"error": "translator_unavailable", "translation": ""}), 502
+    if not translated:
+        return jsonify({"error": "no_translation", "translation": ""}), 502
+
+    TRANSLATION_CACHE[key] = translated
+    return jsonify({"translation": translated, "source": "machine"})
 
 
 @app.get("/healthz")
