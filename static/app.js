@@ -953,7 +953,7 @@
       const k = c.term.toLowerCase();
       if (seen.has(k)) return false;
       seen.add(k);
-      return true;
+      return !decisions[c.id];
     });
     pos = 0;
   }
@@ -986,8 +986,13 @@
     flipped = false;
     termEl.textContent = current.term;
     transEl.textContent = current.translation;
-    meaningEl.textContent = current.meaning || "";
+    const isUser = current.lesson === "added by you";
+    meaningEl.textContent = current.meaning || (isUser ? "Your own word" : "");
     exampleEl.textContent = current.example ? "“" + current.example + "”" : "";
+    const editToggle = document.getElementById("fc-edit-toggle");
+    const editBox = document.getElementById("fc-edit");
+    if (editToggle) editToggle.hidden = !isUser;
+    if (editBox) editBox.hidden = true;
     progressEl.textContent = "Card " + (pos + 1) + " of " + queue.length +
       " · " + (current.lesson || "");
     card.setAttribute("aria-label", "Flashcard " + current.term + ". Tap to flip.");
@@ -1007,7 +1012,7 @@
 
   /* swipe + tap */
   card.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button, input, textarea, select")) return;
     dragging = true;
     startX = e.clientX;
     dx = 0;
@@ -1019,28 +1024,61 @@
     dx = e.clientX - startX;
     card.style.transform = "translateX(" + dx + "px) rotate(" + dx / 30 + "deg)";
   });
+  let suppressClick = false;
+
   card.addEventListener("pointerup", () => {
     if (!dragging) return;
     dragging = false;
     card.style.transition = "";
     if (Math.abs(dx) > 80) {
+      suppressClick = true;
       decide(dx > 0 ? "right" : "left");
     } else {
       card.style.transform = "";
-      if (Math.abs(dx) < 8) card.classList.toggle("flipped");
     }
     dx = 0;
   });
 
   card.addEventListener("click", (e) => {
-    if (e.target.closest("button")) return;
-    if (Math.abs(dx) < 8) card.classList.toggle("flipped");
+    if (e.target.closest("button, input, textarea, select")) return;
+    if (suppressClick) { suppressClick = false; return; }
+    card.classList.toggle("flipped");
   });
   card.addEventListener("keydown", (e) => {
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); card.classList.toggle("flipped"); }
     if (e.key === "ArrowRight") decide("right");
     if (e.key === "ArrowLeft") decide("left");
   });
+
+  const editToggle = document.getElementById("fc-edit-toggle");
+  const editBox = document.getElementById("fc-edit");
+  const editSave = document.getElementById("fc-edit-save");
+  if (editToggle) {
+    editToggle.addEventListener("click", () => {
+      const current = queue[pos];
+      if (!current) return;
+      document.getElementById("fc-edit-meaning").value = current.meaning || "";
+      document.getElementById("fc-edit-example").value = current.example || "";
+      editBox.hidden = !editBox.hidden;
+    });
+  }
+  if (editSave) {
+    editSave.addEventListener("click", () => {
+      const current = queue[pos];
+      if (!current) return;
+      current.meaning = document.getElementById("fc-edit-meaning").value.trim();
+      current.example = document.getElementById("fc-edit-example").value.trim();
+      const cards = userCards();
+      const stored = cards.find((c) => c.id === current.id);
+      if (stored) {
+        stored.meaning = current.meaning;
+        stored.example = current.example;
+        write(USER_KEY, cards);
+      }
+      render();
+      card.classList.add("flipped");
+    });
+  }
 
   document.getElementById("btn-known").addEventListener("click", () => decide("right"));
   document.getElementById("btn-again").addEventListener("click", () => decide("left"));
@@ -1073,17 +1111,24 @@
     if (pool.length < 4) pool = all;
     const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10);
     questions = shuffled.map((c) => {
-      const others = all.filter((o) => o.id !== c.id)
-        .sort(() => Math.random() - 0.5).slice(0, 3)
-        .map((o) => o.translation);
+      const used = new Set([c.translation]);
+      const others = [];
+      const pool = all.slice().sort(() => Math.random() - 0.5);
+      for (const o of pool) {
+        if (others.length === 3) break;
+        if (o.id === c.id || used.has(o.translation)) continue;
+        used.add(o.translation);
+        others.push(o.translation);
+      }
       const options = others.concat([c.translation]).sort(() => Math.random() - 0.5);
       return { term: c.term, answer: c.translation, options: options };
     });
     qIndex = 0; correctCount = 0;
     const sub = document.getElementById("test-sub");
-    sub.textContent = knownIds.size >= 4
-      ? "Questions come from the words you marked as remembered."
-      : "You marked fewer than four words as remembered, so the test uses the whole deck.";
+    const source = knownIds.size >= 4
+      ? "words you marked as remembered"
+      : "the whole deck, because fewer than four words were marked as remembered";
+    sub.textContent = questions.length + " questions from " + source + ".";
     document.getElementById("test-score").textContent = "";
     showQuestion();
   }

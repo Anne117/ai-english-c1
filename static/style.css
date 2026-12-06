@@ -393,3 +393,10 @@ section[id] { scroll-margin-top: 84px; }
   .cards-toolbar .hint { flex-basis: 100%; order: 3; }
   .cards-toolbar .primary, .cards-toolbar .ghost { flex: 1 1 auto; }
 }
+
+.fc-edit { display: grid; gap: 6px; width: 100%; max-width: 300px; margin-top: 4px; }
+.fc-edit input { font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--ink); width: 100%; }
+.fc-edit-toggle { border: 1px dashed var(--line); background: transparent; color: var(--muted);
+  border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.fc-edit-toggle:hover { border-color: var(--accent); color: var(--accent); }

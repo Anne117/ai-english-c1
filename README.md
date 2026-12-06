@@ -137,8 +137,9 @@ English meaning and an example. Swipe right if you know it, left if you don't; t
   own deck grows from the texts you actually read.
 - Decisions are stored in `localStorage`; the deck can be cleared and started again without losing
   added words.
-- **Пройти тест** builds a ten-question quiz from the words you marked as remembered (if you marked
-  fewer than four, it falls back to the whole deck).
+- **Пройти тест** builds a quiz of up to ten questions from the words you marked as remembered. If
+  you marked fewer than four, it falls back to the whole deck, and the interface shows the actual
+  number of questions.
 
 ![Vocabulary cards](docs/cards.png)
 ![Card back](docs/cards-back.png)
