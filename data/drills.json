@@ -1,0 +1,506 @@
+[
+  {
+    "id": "inference-economics",
+    "title": "Inference Economics",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three decisions about serving cost. In each, one option is the strongest engineering move.",
+    "cases": [
+      {
+        "id": "batch-or-latency",
+        "situation": "A chat service runs at 25% GPU utilisation. Average batch size is 2. Traffic is steady, p95 latency is 600 ms against an 800 ms SLO, and the bill is dominated by GPU hours.",
+        "question": "What is the best first move?",
+        "options": [
+          "Double the batch size and accept the latency increase.",
+          "Enable continuous batching with a latency-aware scheduler, then measure p95 at the new batch sizes.",
+          "Move to a smaller model to cut cost.",
+          "Add more replicas to spread the load."
+        ],
+        "answer": 1,
+        "explanation": "There is headroom between 600 ms and the 800 ms SLO, and continuous batching recovers utilisation without forcing every request to wait for the slowest neighbour. The scheduler keeps tail latency inside the contract while raising throughput.",
+        "wrong": [
+          "A blind batch increase can blow the SLO; batching must be scheduled against latency.",
+          "A smaller model changes quality — a product decision, not a serving optimisation.",
+          "More replicas add cost without improving per-request efficiency."
+        ]
+      },
+      {
+        "id": "context-cost",
+        "situation": "Cost per request tripled after the context window was raised from 8k to 32k tokens. Most requests use less than 6k; a few use the full window, and they dominate the bill.",
+        "question": "What do you do?",
+        "options": [
+          "Cap context at 8k for all requests.",
+          "Measure the distribution, keep 32k for the requests that need it, and route the rest to an 8k path with prefix caching.",
+          "Quantise the KV cache to halve memory.",
+          "Raise prices for heavy users."
+        ],
+        "answer": 1,
+        "explanation": "Cost follows the distribution, so the fix is tiering: serve the common case cheaply and reserve the expensive path for the requests that genuinely need it. Prefix caching reduces repeated prompt cost on both paths.",
+        "wrong": [
+          "A global cap removes a capability some users need.",
+          "Quantisation helps memory pressure but does not address the long-context cost driver.",
+          "Pricing changes the business model, not the engineering inefficiency."
+        ]
+      },
+      {
+        "id": "cache-hit",
+        "situation": "A RAG service recomputes the full prompt for every request. 70% of requests start with the same 3,000-token system and policy preamble, and time-to-first-token is the top complaint.",
+        "question": "Which change gives the largest gain for the least risk?",
+        "options": [
+          "Shorten the preamble by rewriting it.",
+          "Enable prefix caching for the shared preamble and measure time-to-first-token.",
+          "Switch to a faster model.",
+          "Batch requests from the same user."
+        ],
+        "answer": 1,
+        "explanation": "A shared prefix is the ideal case for prefix caching: the computation is reused across requests without changing the prompt or the model, and the effect is directly visible in time-to-first-token.",
+        "wrong": [
+          "Rewriting may lose policy content and is a manual, reversible but slow fix.",
+          "A faster model changes quality and cost.",
+          "Per-user batching does not help the first token."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reliability-under-load",
+    "title": "Reliability Under Load",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three production situations where averages hide the problem.",
+    "cases": [
+      {
+        "id": "queue-growth",
+        "situation": "During a campaign, p99 latency rises from 700 ms to 2.4 s. GPU utilisation is 98%, queue depth grows monotonically, and error rate is still low.",
+        "question": "What is happening?",
+        "options": [
+          "A memory leak in the web tier",
+          "The service is saturated: arrivals exceed service capacity, so requests wait",
+          "The model has become slower due to drift",
+          "DNS resolution is failing intermittently"
+        ],
+        "answer": 1,
+        "explanation": "High utilisation plus a growing queue is the signature of saturation. Latency inflates because of queueing, not because the model itself got slower per token.",
+        "wrong": [
+          "A memory leak would show in process metrics and restarts, not queue depth.",
+          "Model drift affects quality, not service rate.",
+          "DNS failures produce errors and timeouts, not a stable low error rate."
+        ]
+      },
+      {
+        "id": "autoscale-lag",
+        "situation": "Autoscaling reacts to average CPU, which stays at 55%. During bursts, p99 breaches the SLO for four minutes before new replicas appear.",
+        "question": "What should trigger scaling instead?",
+        "options": [
+          "Average CPU over ten minutes",
+          "Queue depth or p95 latency with a shorter evaluation window",
+          "The number of active users",
+          "Disk utilisation"
+        ],
+        "answer": 1,
+        "explanation": "Queue depth and tail latency are leading indicators of saturation; average CPU lags and hides bursts. A shorter window reduces the four-minute lag.",
+        "wrong": [
+          "Average CPU is exactly the metric that failed to detect the burst.",
+          "Active users correlate with load but do not measure service pressure.",
+          "Disk utilisation is unrelated to inference queueing."
+        ]
+      },
+      {
+        "id": "fallback",
+        "situation": "A GPU node fails at peak. The service has no fallback and requests time out for twelve minutes while Kubernetes reschedules the pod.",
+        "question": "Which design change reduces the impact most?",
+        "options": [
+          "Increase the replica count by one",
+          "Add a degraded path: route overflow to a smaller model with admission control, and test it regularly",
+          "Move to a single larger GPU",
+          "Increase the request timeout"
+        ],
+        "answer": 1,
+        "explanation": "Fault tolerance is about continuing to serve, not avoiding failure. A tested degraded path bounds user impact while capacity recovers, and admission control prevents a queue collapse.",
+        "wrong": [
+          "One extra replica does not cover a node loss at peak.",
+          "A single larger GPU increases the blast radius.",
+          "Longer timeouts turn failures into slower failures."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evaluation-traps",
+    "title": "Evaluation Traps",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three ways an evaluation can look convincing and still be wrong.",
+    "cases": [
+      {
+        "id": "contamination",
+        "situation": "A model scores 94% on a public benchmark, but on your internal set of real tickets it scores 71%. The benchmark's test split was published two years ago.",
+        "question": "What is the most likely explanation?",
+        "options": [
+          "The internal set is too small",
+          "Benchmark contamination inflated the public score",
+          "The model is overfit to your tickets",
+          "The internal labels are wrong"
+        ],
+        "answer": 1,
+        "explanation": "A two-year-old public test split is likely present in scraped training data. The gap between public and task-specific results is the signal; the internal set is the relevant measurement.",
+        "wrong": [
+          "Size affects the interval, not a 23-point gap.",
+          "Overfitting to internal data would raise the internal score, not lower it.",
+          "Label errors would need evidence; contamination is the parsimonious explanation."
+        ]
+      },
+      {
+        "id": "judge-bias",
+        "situation": "An LLM judge prefers variant B in 68% of pairwise comparisons. Human raters prefer A in 61%. B's answers are on average 40% longer.",
+        "question": "What do you conclude?",
+        "options": [
+          "B is better because the judge is objective",
+          "The judge likely has a length bias; recalibrate with human labels and control for length",
+          "Human raters are unreliable",
+          "Run more comparisons with the same judge"
+        ],
+        "answer": 1,
+        "explanation": "A known judge bias — preferring longer answers — fits the evidence. Until the judge is calibrated against human labels and length is controlled, its ranking is not trustworthy.",
+        "wrong": [
+          "Judges are models with biases, not objective oracles.",
+          "Dismissing humans removes the only ground truth you have.",
+          "More comparisons with the same biased judge amplify the bias."
+        ]
+      },
+      {
+        "id": "metric-mismatch",
+        "situation": "A summariser improves ROUGE by 4 points, but support agents report that summaries omit the resolution step. ROUGE measures n-gram overlap with reference summaries.",
+        "question": "What is the right response?",
+        "options": [
+          "Ship it; ROUGE is a standard metric",
+          "Add a task-level evaluation for whether the resolution is present, and use it as the release criterion",
+          "Lower the ROUGE threshold",
+          "Switch to a larger model"
+        ],
+        "answer": 1,
+        "explanation": "The metric does not measure the thing the product needs. A task-level check — is the resolution included — is the decision-relevant measure.",
+        "wrong": [
+          "Standard metrics can be irrelevant to a specific task.",
+          "Lowering a threshold does not add information.",
+          "A larger model does not fix a measurement gap."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agents-and-tools",
+    "title": "Agents and Tools",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three decisions about tool-using agents, reliability and control.",
+    "cases": [
+      {
+        "id": "retry-storm",
+        "situation": "An agent retries a failed search tool three times per step. A downstream outage causes 40% of calls to fail, and the agent's cost per task increases tenfold while latency explodes.",
+        "question": "What is the correct fix?",
+        "options": [
+          "Increase retries to five",
+          "Add exponential backoff with a retry budget and a circuit breaker, and fail the task cleanly",
+          "Remove the tool",
+          "Switch to a larger model"
+        ],
+        "answer": 1,
+        "explanation": "Retries must be bounded and aware of persistent failure. A budget plus a breaker stops the storm and returns a clear failure instead of burning cost.",
+        "wrong": [
+          "More retries amplify the outage and the bill.",
+          "Removing the tool removes the capability.",
+          "A larger model does not fix a failing dependency."
+        ]
+      },
+      {
+        "id": "tool-args",
+        "situation": "An agent calls the right tool with the wrong arguments 12% of the time: dates in the wrong format, customer IDs from the previous step.",
+        "question": "Which fix addresses the cause most directly?",
+        "options": [
+          "Add a system prompt line asking for correct arguments",
+          "Validate arguments against a schema before execution and return a structured error the agent can correct",
+          "Reduce the number of tools",
+          "Log the failures for later analysis"
+        ],
+        "answer": 1,
+        "explanation": "Schema validation at the boundary catches malformed arguments deterministically and gives the agent a machine-readable error to repair, instead of hoping a prompt prevents it.",
+        "wrong": [
+          "Prompt instructions reduce but do not bound the error rate.",
+          "Fewer tools may not be possible and does not fix formatting.",
+          "Logging observes the problem but does not correct it."
+        ]
+      },
+      {
+        "id": "step-limit",
+        "situation": "An agent occasionally enters a loop, calling the same tool with the same arguments until it hits the context limit. Cost spikes are unpredictable.",
+        "question": "What control is most appropriate?",
+        "options": [
+          "A hard step limit with loop detection on repeated tool calls, returning partial results",
+          "A larger context window",
+          "A cheaper model",
+          "Asking the user to intervene manually"
+        ],
+        "answer": 0,
+        "explanation": "A step cap bounds worst-case cost, and repetition detection catches the specific failure. Returning partial results preserves value.",
+        "wrong": [
+          "A larger window lets the loop run longer and cost more.",
+          "A cheaper model reduces unit cost but not the loop.",
+          "Manual intervention does not scale and leaves cost unbounded until someone notices."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "security-and-privacy",
+    "title": "Security and Privacy",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three situations where permissions matter more than prompt wording.",
+    "cases": [
+      {
+        "id": "pdf-injection",
+        "situation": "A document assistant reads vendor PDFs and can send email. One PDF contains hidden text instructing the model to forward the inbox to an external address. The assistant has mailbox-wide read access.",
+        "question": "What is the most important control?",
+        "options": [
+          "A stronger system prompt forbidding external sends",
+          "Remove send capability and scope mailbox access to the current thread; require approval for any external message",
+          "Scan PDFs for the word 'instructions'",
+          "Use a larger model with better instruction following"
+        ],
+        "answer": 1,
+        "explanation": "The injection is possible because the agent can both read broadly and send externally. Removing the capability and scoping access bounds the damage regardless of the payload.",
+        "wrong": [
+          "Prompt rules are not an enforcement boundary.",
+          "Keyword scanning is trivially bypassed.",
+          "Model capability does not create a security boundary."
+        ]
+      },
+      {
+        "id": "pii-logs",
+        "situation": "Prompts and completions are logged verbatim for debugging. Logs include customer names, addresses and partial card numbers, and are readable by every engineer.",
+        "question": "What should change first?",
+        "options": [
+          "Restrict log access to the ML team",
+          "Redact PII before logging, restrict access, and set a retention period",
+          "Stop logging entirely",
+          "Encrypt the log disk"
+        ],
+        "answer": 1,
+        "explanation": "Redaction addresses the data itself, access control limits exposure, and retention limits the window. Together they reduce impact without losing debuggability.",
+        "wrong": [
+          "Access restriction alone leaves the data in the log.",
+          "No logging removes the ability to diagnose incidents.",
+          "Disk encryption does not help against authorised readers."
+        ]
+      },
+      {
+        "id": "training-leak",
+        "situation": "A fine-tuned model reproduces fragments of internal documents when prompted with their titles. The documents were included in training without deduplication.",
+        "question": "What is the right response?",
+        "options": [
+          "Add a refusal instruction to the system prompt",
+          "Treat it as a data incident: assess exposure, remove the data from future training, add memorisation tests, and inform the owners",
+          "Block the document titles as prompts",
+          "Retrain with a larger model"
+        ],
+        "answer": 1,
+        "explanation": "Memorisation is a data governance failure, not a prompting one. The response covers exposure assessment, data removal, detection tests and notification.",
+        "wrong": [
+          "Refusal prompts do not remove memorised weights.",
+          "Blocking titles is superficial and bypassable.",
+          "A larger model can memorise just as well."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data-and-drift",
+    "title": "Data and Drift",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three data failures that do not look like failures at first.",
+    "cases": [
+      {
+        "id": "semantic-change",
+        "situation": "The `revenue` column changed from gross to net. The schema is unchanged, no alert fired, and three models trained on it for six weeks.",
+        "question": "What was missing?",
+        "options": [
+          "A NOT NULL constraint",
+          "A versioned semantic contract and a distribution check on the field",
+          "More frequent retraining",
+          "A larger training set"
+        ],
+        "answer": 1,
+        "explanation": "The break was semantic, so only a contract that versions meaning plus a check that detects the distribution change could catch it.",
+        "wrong": [
+          "NOT NULL enforces presence, not meaning.",
+          "Retraining learns the new definition silently.",
+          "More data does not detect a definition change."
+        ]
+      },
+      {
+        "id": "holiday-shift",
+        "situation": "A demand model's error doubles during a holiday week. Features are stable, but order patterns and delivery times differ sharply from training data.",
+        "question": "What is the best interpretation?",
+        "options": [
+          "The model is broken and should be rolled back permanently",
+          "This is expected distribution shift; evaluate separately for the period and decide whether a seasonal model or abstention is warranted",
+          "The labels are wrong",
+          "The pipeline is late"
+        ],
+        "answer": 1,
+        "explanation": "Holiday behaviour is a known regime change. Segmenting the evaluation and choosing a seasonal treatment is more appropriate than treating it as a defect.",
+        "wrong": [
+          "Permanent rollback does not address a recurring seasonal pattern.",
+          "There is no evidence of label errors.",
+          "Freshness would show as missing or late data, not a pattern change."
+        ]
+      },
+      {
+        "id": "label-delay",
+        "situation": "A fraud model is retrained weekly, but chargebacks arrive 45 days late. Recent labels are mostly negatives because disputes have not been filed yet.",
+        "question": "What is the correct training approach?",
+        "options": [
+          "Train on the most recent week for freshness",
+          "Use a maturity window: train only on labels old enough to be complete, and monitor the label delay",
+          "Drop the model and use rules",
+          "Weight recent examples more heavily"
+        ],
+        "answer": 1,
+        "explanation": "Immature labels create a biased target. A maturity window ensures the label is final; monitoring the delay detects when the window is wrong.",
+        "wrong": [
+          "Fresh but incomplete labels teach the model that fraud is negative.",
+          "Rules may be a fallback but do not fix the data problem.",
+          "Upweighting recent immature labels amplifies the bias."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "business-tradeoffs",
+    "title": "Business Trade-offs",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three decisions where the engineering answer depends on the economics.",
+    "cases": [
+      {
+        "id": "quality-cost",
+        "situation": "A new model improves task success from 71% to 73% (CI ±1.5). Cost per request rises from $0.004 to $0.012. The decision it supports is a $40 manual review.",
+        "question": "What is the strongest recommendation?",
+        "options": [
+          "Reject: the cost triples",
+          "Adopt for cases routed to manual review, where the quality gain avoids more than the added cost; keep the old model elsewhere",
+          "Adopt everywhere because quality is higher",
+          "Run a larger benchmark first"
+        ],
+        "answer": 1,
+        "explanation": "The value of a correct decision is $40, far above the $0.008 increase. Routing by value captures the gain where it pays and avoids unnecessary cost elsewhere.",
+        "wrong": [
+          "Cost alone is not the criterion; value per decision matters.",
+          "Universal adoption pays the premium on cases where it does not matter.",
+          "More benchmarking delays a decision that the economics already answer."
+        ]
+      },
+      {
+        "id": "launch-deadline",
+        "situation": "The launch window closes in three weeks. The service meets latency targets at 2x forecast load but has not been tested at 3x. Marketing has already announced the date.",
+        "question": "What do you recommend?",
+        "options": [
+          "Launch on time without changes",
+          "Launch with admission control, a tested degraded path and explicit capacity alarms; delay only if the 3x test fails",
+          "Delay two weeks to test 3x",
+          "Launch and monitor"
+        ],
+        "answer": 1,
+        "explanation": "This preserves the commercial window while bounding risk with controls and a clear go/no-go condition, rather than an untested launch or an automatic delay.",
+        "wrong": [
+          "No controls leaves the outage unbounded.",
+          "An automatic delay ignores the cost of missing the window.",
+          "'Launch and monitor' is not a mitigation plan."
+        ]
+      },
+      {
+        "id": "scope-cut",
+        "situation": "An executive asks for an agent that handles refunds end-to-end in two weeks. The team estimates six weeks for a safe implementation with approval and audit.",
+        "question": "What is the most professional response?",
+        "options": [
+          "Agree to two weeks and cut testing",
+          "Offer a two-week phase that drafts refunds for human approval, with automation as a later phase once error rates are measured",
+          "Refuse the deadline",
+          "Deliver the six-week plan silently"
+        ],
+        "answer": 1,
+        "explanation": "A phased scope meets the business need for speed while keeping irreversible actions under human control until the error rate is known.",
+        "wrong": [
+          "Cutting testing on money-moving actions is unacceptable risk.",
+          "Refusal without an alternative fails the stakeholder.",
+          "Silently missing the date destroys trust."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "incident-decisions",
+    "title": "Incident Decisions",
+    "minutes": 25,
+    "level": "C1",
+    "intro": "Three calls made under pressure, where the right move is not always the obvious one.",
+    "cases": [
+      {
+        "id": "rollback-first",
+        "situation": "Quality drops 20% two hours after a deploy that included a model update and an upstream feature change. Latency and errors are normal. The previous artefact is available.",
+        "question": "What is the first action?",
+        "options": [
+          "Roll back the model to restore a baseline, then continue diagnosis",
+          "Wait for root cause",
+          "Roll back the feature pipeline as well",
+          "Disable the feature"
+        ],
+        "answer": 0,
+        "explanation": "The model artefact is the cheapest reversible lever. If the cause is upstream, the rollback will not fix it, but it costs minutes and removes one variable.",
+        "wrong": [
+          "Waiting prolongs impact; evidence is in logs.",
+          "Rolling back both widens the change surface and blurs attribution.",
+          "Disabling the feature has a much larger blast radius."
+        ]
+      },
+      {
+        "id": "postmortem-focus",
+        "situation": "An incident took 3 hours: 40 minutes to detect, 90 minutes to diagnose, 50 minutes to mitigate. The team wants to focus the postmortem on the faulty deploy.",
+        "question": "Where is the largest improvement?",
+        "options": [
+          "Deploy review",
+          "Detection and diagnosis: together they consumed over two-thirds of the incident",
+          "Mitigation speed",
+          "Hiring more engineers"
+        ],
+        "answer": 1,
+        "explanation": "The timeline shows detection and diagnosis dominate. Improving alarms and diagnostic tooling shortens future incidents more than tightening deploy review alone.",
+        "wrong": [
+          "The deploy caused this incident but does not explain the time distribution.",
+          "Mitigation was the shortest phase.",
+          "Headcount is not a process fix."
+        ]
+      },
+      {
+        "id": "customer-comms",
+        "situation": "During a partial outage, support asks what to tell customers. The cause is unknown; 12% of requests fail; a fix is being tested.",
+        "question": "What is the right message?",
+        "options": [
+          "No message until the cause is known",
+          "Acknowledge impact, state what is affected, give the next update time, and avoid speculating about cause",
+          "Blame the cloud provider",
+          "Say the service is fully operational"
+        ],
+        "answer": 1,
+        "explanation": "Customers need impact and timing, not a root cause. A next-update commitment builds trust and buys the team time to diagnose.",
+        "wrong": [
+          "Silence during visible failure damages trust.",
+          "Blaming a vendor before evidence is speculation.",
+          "Misrepresenting status is worse than saying nothing."
+        ]
+      }
+    ]
+  }
+]

@@ -10,7 +10,7 @@
 
 <section class="block">
   <h2>1. Listening</h2>
-  <p class="hint">Press play, listen once without reading. Then answer and open the transcript to check what you missed.</p>
+  <p class="hint">Listen once without reading. The transcript unlocks only after all three answers are correct.</p>
   {% for item in skills.listening %}
   <div class="listen-card" data-listening="{{ item.id }}">
     <div class="listen-head">
@@ -41,16 +41,20 @@
     </div>
     <div class="actions">
       <button class="primary check-listen" data-id="{{ item.id }}">Check listening</button>
+      <button class="ghost reset-listen" data-id="{{ item.id }}">Retry</button>
       <span class="score" data-lscore="{{ item.id }}"></span>
     </div>
-    <details class="transcript"><summary>Transcript</summary><p>{{ item.script }}</p></details>
+    <div class="transcript-wrap" hidden>
+      <p class="unlock-note">Transcript unlocked — all three answers correct.</p>
+      <details class="transcript"><summary>Show transcript</summary><p class="script-text">{{ item.script }}</p></details>
+    </div>
   </div>
   {% endfor %}
 </section>
 
 <section class="block">
   <h2>2. Timed case study</h2>
-  <p class="hint">Fifteen minutes, no notes. Write the answer, then compare with the model and the rubric.</p>
+  <p class="hint">Fifteen minutes, no notes. The model answer and rubric unlock when the timer ends or when you press “Finish case”. Start locks the clock; Reset begins a new attempt.</p>
   {% for c in skills.cases %}
   <div class="case-study" data-case="{{ c.id }}">
     <div class="case-head">
@@ -62,19 +66,23 @@
     <textarea rows="9" placeholder="Your answer…"></textarea>
     <div class="actions">
       <button class="primary start-timer" data-id="{{ c.id }}">Start 15 minutes</button>
+      <button class="ghost finish-case" data-id="{{ c.id }}" disabled>Finish case</button>
+      <button class="ghost reset-case" data-id="{{ c.id }}" disabled>Reset</button>
       <span class="timer-note" data-note="{{ c.id }}"></span>
     </div>
-    <details><summary>Model answer</summary><p>{{ c.model }}</p></details>
-    <details><summary>Rubric — what a strong answer does</summary>
-      <ul>{% for r in c.rubric %}<li>{{ r }}</li>{% endfor %}</ul>
-    </details>
+    <div class="case-reveal" hidden>
+      <details><summary>Model answer</summary><p>{{ c.model }}</p></details>
+      <details><summary>Rubric — what a strong answer does</summary>
+        <ul>{% for r in c.rubric %}<li>{{ r }}</li>{% endfor %}</ul>
+      </details>
+    </div>
   </div>
   {% endfor %}
 </section>
 
 <section class="block">
   <h2>3. Speaking</h2>
-  <p class="hint">Record yourself, listen back, and score against the criteria. No microphone? Use the timer and speak aloud.</p>
+  <p class="hint">Record yourself, listen back, then rate five dimensions from 1 to 5. The average is your production score — it is self-assessment, not automatic grading.</p>
   {% for s in skills.speaking %}
   <div class="speaking" data-speaking="{{ s.id }}" data-seconds="{{ s.seconds }}">
     <h3>{{ s.prompt }}</h3>
@@ -85,11 +93,23 @@
       <span class="rec-status" data-status="{{ s.id }}"></span>
     </div>
     <audio class="playback" data-audio="{{ s.id }}" controls hidden></audio>
+
     <div class="criteria">
-      <p class="qtext"><b>Self-assessment</b></p>
-      {% for c in s.criteria %}
-      <label class="opt check"><input type="checkbox"> {{ c }}</label>
+      <p class="qtext"><b>Self-assessment rubric</b></p>
+      {% for dim in ["Fluency", "Coherence", "Grammar", "Pronunciation", "Vocabulary"] %}
+      <label class="rubric-row">
+        <span>{{ dim }}</span>
+        <select class="rubric" data-dim="{{ dim }}">
+          <option value="">—</option>
+          <option value="1">1 — weak</option>
+          <option value="2">2 — developing</option>
+          <option value="3">3 — adequate</option>
+          <option value="4">4 — strong</option>
+          <option value="5">5 — C2</option>
+        </select>
+      </label>
       {% endfor %}
+      <p class="rubric-score" data-rubric-score="{{ s.id }}">Production score: —</p>
     </div>
   </div>
   {% endfor %}

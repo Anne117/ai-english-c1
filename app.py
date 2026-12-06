@@ -13,6 +13,8 @@ CASES = json.loads((BASE / "data/cases.json").read_text(encoding="utf-8"))
 CASE_BY_ID = {case["id"]: case for case in CASES}
 SKILLS = json.loads((BASE / "data/skills.json").read_text(encoding="utf-8"))
 LISTEN_BY_ID = {item["id"]: item for item in SKILLS["listening"]}
+DRILLS = json.loads((BASE / "data/drills.json").read_text(encoding="utf-8"))
+DRILL_BY_ID = {drill["id"]: drill for drill in DRILLS}
 
 app = Flask(__name__)
 
@@ -22,7 +24,9 @@ def index():
     tracks = sorted({lesson["track"] for lesson in LESSONS})
     return render_template("index.html", lessons=LESSONS, tracks=tracks,
                            total_min=sum(lesson["minutes"] for lesson in LESSONS),
-                           game_minutes=sum(case["minutes"] for case in CASES))
+                           game_minutes=sum(case["minutes"] for case in CASES),
+                           drills=len(DRILLS),
+                           drill_cases=sum(len(d["cases"]) for d in DRILLS))
 
 
 @app.get("/lesson/<lesson_id>")
@@ -145,10 +149,49 @@ def listening_check(item_id: str):
                     "results": results})
 
 
+@app.get("/drills")
+def drills():
+    return render_template("drills.html", drills=DRILLS,
+                           total_cases=sum(len(d["cases"]) for d in DRILLS))
+
+
+@app.get("/drills/<drill_id>")
+def drill(drill_id: str):
+    item = DRILL_BY_ID.get(drill_id)
+    if not item:
+        abort(404)
+    return render_template("drill.html", drill=item)
+
+
+@app.post("/api/drills/check/<drill_id>")
+def drill_check(drill_id: str):
+    item = DRILL_BY_ID.get(drill_id)
+    if not item:
+        abort(404)
+    answers = (request.get_json(silent=True) or {}).get("answers", {})
+    results = []
+    score = 0
+    for case in item["cases"]:
+        given = answers.get(case["id"])
+        ok = given == case["answer"]
+        score += int(ok)
+        wrong = []
+        k = 0
+        for i, opt in enumerate(case["options"]):
+            if i != case["answer"]:
+                wrong.append({"index": i, "why": case["wrong"][k]})
+                k += 1
+        results.append({"id": case["id"], "ok": ok, "correct": case["answer"],
+                        "explanation": case["explanation"], "wrong": wrong})
+    total = len(item["cases"])
+    return jsonify({"score": score, "total": total,
+                    "percent": round(score / total * 100), "results": results})
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "lessons": len(LESSONS), "cases": len(CASES),
-            "listening": len(SKILLS["listening"])}
+            "listening": len(SKILLS["listening"]), "drills": len(DRILLS)}
 
 
 if __name__ == "__main__":

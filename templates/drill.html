@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ drill.title }}{% endblock %}
+{% block content %}
+<article class="lesson drill" data-drill="{{ drill.id }}">
+  <a class="back" href="/drills">← All drills</a>
+  <p class="eyebrow">Case drill · {{ drill.level }} · {{ drill.minutes }} min</p>
+  <h1>{{ drill.title }}</h1>
+  <p class="lead">{{ drill.intro }}</p>
+
+  {% for case in drill.cases %}
+  {% set ci = loop.index0 %}
+  <section class="block case-block" data-case="{{ case.id }}">
+    <h2>Case {{ loop.index }}</h2>
+    <p class="prose">{{ case.situation }}</p>
+    <p class="qtext"><b>{{ case.question }}</b></p>
+    <div class="options">
+      {% for opt in case.options %}
+      <button class="option" data-index="{{ loop.index0 }}">
+        <span class="letter">{{ "ABCD"[loop.index0] }}</span><span>{{ opt }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="debrief" hidden>
+      <p class="verdict-line"></p>
+      <p class="why"></p>
+      <div class="others">
+        <h3>Why the others fail</h3>
+        <ul class="others-list"></ul>
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="actions">
+    <button class="primary" id="submit-drill">Submit all answers</button>
+    <span class="score" id="drill-score"></span>
+  </div>
+</article>
+{% endblock %}

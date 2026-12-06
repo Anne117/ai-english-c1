@@ -212,33 +212,63 @@
 
 /* ---------- reading, summary and skills lab ---------- */
 (function () {
-  /* word counter for executive summaries */
+  /* word counter + summary check */
   document.querySelectorAll(".summary-input").forEach((area) => {
-    const counter = area.parentElement.querySelector(".wordcount");
+    const box = area.parentElement;
+    const counter = box.querySelector(".wordcount");
     const limit = Number(area.dataset.limit || 100);
+    const checkBtn = box.querySelector(".check-summary");
+    const fb = box.querySelector(".summary-fb");
+
+    const words = () => (area.value.trim() ? area.value.trim().split(/\s+/).length : 0);
     const update = () => {
-      const words = area.value.trim() ? area.value.trim().split(/\s+/).length : 0;
-      counter.querySelector("span").textContent = words;
-      counter.classList.toggle("over", words > limit);
+      const n = words();
+      counter.querySelector("span").textContent = n;
+      counter.classList.toggle("over", n > limit);
     };
     area.addEventListener("input", update);
     update();
+
+    if (!checkBtn) return;
+    checkBtn.addEventListener("click", () => {
+      const text = area.value.trim();
+      const n = words();
+      const lower = text.toLowerCase();
+      const inRange = n >= Math.round(limit * 0.85) && n <= Math.round(limit * 1.1);
+      const has = (patterns) => patterns.some((p) => lower.includes(p));
+
+      const checks = [
+        ["Length", inRange, n + " words; target " + limit + " (85–110% accepted)"],
+        ["Thesis", has(["should", "must", "recommend", "argue", "the key", "the main", "we need"]), "a position or main claim"],
+        ["Evidence", /\d/.test(text) || has(["because", "evidence", "data", "for example", "measured"]), "a number, mechanism or example"],
+        ["Decision", has(["recommend", "should", "we will", "decision", "adopt", "launch", "reject"]), "what to do, not just analysis"],
+        ["Caveat", has(["however", "although", "unless", "risk", "if ", "depends", "condition"]), "a limit or condition"],
+      ];
+      fb.innerHTML = checks
+        .map(([label, ok, hint]) => '<span class="check-item ' + (ok ? "ok" : "bad") + '">' +
+          (ok ? "✓" : "—") + " <b>" + label + "</b>: " + hint + "</span>")
+        .join("");
+      fb.className = "summary-fb " + (checks.every((c) => c[1]) ? "ok" : "bad");
+      fb.hidden = false;
+    });
   });
 
-  /* listening: browser speech synthesis */
+  /* listening */
   const listenCards = document.querySelectorAll(".listen-card");
   if (!listenCards.length) return;
 
   let current = null;
-  document.querySelectorAll(".listen-card").forEach((card) => {
+  listenCards.forEach((card) => {
     const id = card.dataset.listening;
     const play = card.querySelector(".play");
     const rate = card.querySelector(".rate");
+    const wrap = card.querySelector(".transcript-wrap");
+    const scoreEl = card.querySelector("[data-lscore]");
 
     play.addEventListener("click", () => {
-      const text = card.querySelector(".transcript p").textContent;
+      const text = card.querySelector(".script-text").textContent;
       if (!("speechSynthesis" in window)) {
-        play.textContent = "No voice available";
+        play.textContent = "No voice available — use the transcript after answering";
         return;
       }
       if (current === id && speechSynthesis.speaking && !speechSynthesis.paused) {
@@ -260,12 +290,16 @@
       play.textContent = "⏸ Pause";
       speechSynthesis.speak(utter);
     });
-  });
 
-  document.querySelectorAll(".check-listen").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const card = btn.closest(".listen-card");
-      const id = card.dataset.listening;
+    /* retake: any answer change re-locks the transcript */
+    card.querySelectorAll('input[type="radio"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        wrap.hidden = true;
+        scoreEl.textContent = "";
+      });
+    });
+
+    card.querySelector(".check-listen").addEventListener("click", async () => {
       const answers = {};
       card.querySelectorAll(".listen-q").forEach((q) => {
         const picked = q.querySelector("input[type=radio]:checked");
@@ -277,7 +311,6 @@
         body: JSON.stringify({ answers }),
       });
       const data = await res.json();
-      const scoreEl = card.querySelector("[data-lscore]");
       scoreEl.textContent = data.score + " / " + data.total;
       scoreEl.style.color = data.percent >= 70 ? "var(--ok)" : "var(--bad)";
       data.results.forEach((r) => {
@@ -285,46 +318,83 @@
         fb.className = "fb " + (r.ok ? "ok" : "bad");
         fb.textContent = (r.ok ? "Correct. " : "Not quite. ") + r.explanation;
       });
+      wrap.hidden = data.score !== data.total;
+    });
+
+    card.querySelector(".reset-listen").addEventListener("click", () => {
+      card.querySelectorAll('input[type="radio"]').forEach((i) => { i.checked = false; });
+      card.querySelectorAll("[data-lfb]").forEach((p) => { p.textContent = ""; p.className = "fb"; });
+      scoreEl.textContent = "";
+      wrap.hidden = true;
     });
   });
 
   /* timed case study */
   document.querySelectorAll(".case-study").forEach((box) => {
-    const btn = box.querySelector(".start-timer");
+    const start = box.querySelector(".start-timer");
+    const finish = box.querySelector(".finish-case");
+    const reset = box.querySelector(".reset-case");
     const display = box.querySelector(".timer");
     const note = box.querySelector(".timer-note");
+    const reveal = box.querySelector(".case-reveal");
+    const total = Number(display.dataset.timer) * 60;
+    let left = total;
     let ticking = null;
-    btn.addEventListener("click", () => {
-      if (ticking) { clearInterval(ticking); ticking = null; }
-      const total = Number(display.dataset.timer) * 60;
-      let left = total;
-      const paint = () => {
-        const m = Math.floor(left / 60);
-        const s = left % 60;
-        display.textContent = m + ":" + String(s).padStart(2, "0");
-        display.classList.toggle("warn", left <= 120);
-      };
+
+    const paint = () => {
+      const m = Math.floor(left / 60);
+      const s = left % 60;
+      display.textContent = m + ":" + String(s).padStart(2, "0");
+      display.classList.toggle("warn", left <= 120);
+    };
+
+    const stopClock = () => { if (ticking) { clearInterval(ticking); ticking = null; } };
+
+    const unlock = () => { stopClock(); reveal.hidden = false; finish.disabled = true; reset.disabled = false; };
+
+    start.addEventListener("click", () => {
+      if (ticking || !reveal.hidden) return;       /* no restart while running or after reveal */
+      start.disabled = true;
+      finish.disabled = false;
+      reset.disabled = false;
+      left = total;
       paint();
       note.textContent = "Timer running — no notes.";
       ticking = setInterval(() => {
         left -= 1;
         paint();
         if (left <= 0) {
-          clearInterval(ticking);
-          ticking = null;
-          note.textContent = "Time is up. Finish your sentence, then compare with the model.";
+          note.textContent = "Time is up. Compare with the model and the rubric.";
+          unlock();
         }
       }, 1000);
     });
+
+    finish.addEventListener("click", () => {
+      note.textContent = "Finished early — the model and rubric are unlocked.";
+      unlock();
+    });
+
+    reset.addEventListener("click", () => {
+      stopClock();
+      left = total;
+      paint();
+      reveal.hidden = true;
+      start.disabled = false;
+      finish.disabled = true;
+      reset.disabled = true;
+      note.textContent = "New attempt — press Start when ready.";
+    });
   });
 
-  /* speaking: record, play back, self-assess */
+  /* speaking: record + manual rubric */
   document.querySelectorAll(".speaking").forEach((box) => {
     const rec = box.querySelector(".rec");
     const stop = box.querySelector(".stop");
     const status = box.querySelector(".rec-status");
     const audio = box.querySelector(".playback");
     const seconds = Number(box.dataset.seconds || 90);
+    const scoreEl = box.querySelector("[data-rubric-score]");
     let recorder = null;
     let chunks = [];
     let timeout = null;
@@ -344,7 +414,7 @@
           const blob = new Blob(chunks, { type: "audio/webm" });
           audio.src = URL.createObjectURL(blob);
           audio.hidden = false;
-          status.textContent = "Recorded. Listen back and tick the criteria you met.";
+          status.textContent = "Recorded. Listen back, then rate the five dimensions.";
         };
         recorder.start();
         rec.disabled = true;
@@ -362,5 +432,146 @@
       rec.disabled = false;
       stop.disabled = true;
     });
+
+    const rubric = () => Array.from(box.querySelectorAll(".rubric"));
+    const updateScore = () => {
+      const values = rubric().map((s) => Number(s.value)).filter((v) => v > 0);
+      if (values.length < 5) {
+        scoreEl.textContent = "Production score: — (rate all five)";
+        scoreEl.style.color = "";
+        return;
+      }
+      const avg = values.reduce((a, b) => a + b, 0) / values.length;
+      scoreEl.textContent = "Production score: " + avg.toFixed(1) + " / 5 (" + Math.round((avg / 5) * 100) + "%)";
+      scoreEl.style.color = avg >= 3.5 ? "var(--ok)" : "var(--bad)";
+    };
+    rubric().forEach((s) => s.addEventListener("change", updateScore));
+  });
+})();
+
+/* ---------- production self-assessment ---------- */
+(function () {
+  const box = document.querySelector(".production-rubric");
+  if (!box) return;
+  const selects = Array.from(box.querySelectorAll(".prod-rubric"));
+  const note = document.getElementById("prod-note");
+  const big = document.getElementById("prod-score");
+  const lesson = document.querySelector(".lesson[data-lesson]");
+  const id = lesson ? lesson.dataset.lesson : null;
+  const KEY = "aieng-c1-production";
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}")[id] || {};
+      selects.forEach((s) => { if (saved[s.dataset.dim]) s.value = saved[s.dataset.dim]; });
+    } catch (e) { /* ignore */ }
+    render();
+  }
+
+  function render() {
+    const values = selects.map((s) => Number(s.value)).filter((v) => v > 0);
+    if (values.length < 5) {
+      note.textContent = "Production score: — (rate all five)";
+      if (big) big.textContent = "—";
+      return;
+    }
+    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const pct = Math.round((avg / 5) * 100);
+    note.textContent = "Production score: " + avg.toFixed(1) + " / 5 (" + pct + "%)";
+    if (big) big.textContent = avg.toFixed(1) + " / 5 (" + pct + "%)";
+    try {
+      const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+      all[id] = Object.fromEntries(selects.map((s) => [s.dataset.dim, s.value]));
+      localStorage.setItem(KEY, JSON.stringify(all));
+    } catch (e) { /* ignore */ }
+  }
+
+  selects.forEach((s) => s.addEventListener("change", render));
+  restore();
+})();
+
+/* ---------- case drills ---------- */
+(function () {
+  const KEY = "aieng-c1-drills";
+
+  /* index progress */
+  document.querySelectorAll("[data-drill]").forEach((el) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "{}")[el.dataset.drill];
+      if (saved) el.textContent = "✓ " + saved.score + "/" + saved.total;
+    } catch (e) { /* ignore */ }
+  });
+
+  const page = document.querySelector(".drill");
+  if (!page) return;
+  const id = page.dataset.drill;
+  const blocks = Array.from(page.querySelectorAll(".case-block"));
+  const answers = {};
+
+  blocks.forEach((block) => {
+    const options = Array.from(block.querySelectorAll(".option"));
+    options.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        if (opt.disabled) return;
+        options.forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        answers[block.dataset.case] = Number(opt.dataset.index);
+      });
+    });
+  });
+
+  const submit = document.getElementById("submit-drill");
+  submit.addEventListener("click", async () => {
+    if (Object.keys(answers).length < blocks.length) {
+      document.getElementById("drill-score").textContent = "Answer all three cases first.";
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Checking…";
+    try {
+      const res = await fetch("/api/drills/check/" + id, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers }),
+      });
+      const data = await res.json();
+      data.results.forEach((r) => {
+        const block = blocks.find((b) => b.dataset.case === r.id);
+        const options = Array.from(block.querySelectorAll(".option"));
+        const chosen = answers[r.id];
+        options.forEach((o) => {
+          o.disabled = true;
+          const i = Number(o.dataset.index);
+          if (i === r.correct) o.classList.add("correct");
+          else if (i === chosen) o.classList.add("wrong");
+        });
+        const debrief = block.querySelector(".debrief");
+        const verdict = debrief.querySelector(".verdict-line");
+        verdict.textContent = r.ok ? "Correct decision." : "Not the strongest move.";
+        verdict.style.color = r.ok ? "var(--ok)" : "var(--bad)";
+        debrief.querySelector(".why").textContent = r.explanation;
+        const list = debrief.querySelector(".others-list");
+        list.innerHTML = "";
+        r.wrong.forEach((w) => {
+          const li = document.createElement("li");
+          li.innerHTML = "<b>" + "ABCD"[w.index] + ".</b> " + w.why;
+          list.appendChild(li);
+        });
+        debrief.hidden = false;
+      });
+      const scoreEl = document.getElementById("drill-score");
+      scoreEl.textContent = data.score + " / " + data.total + " (" + data.percent + "%)";
+      scoreEl.style.color = data.percent >= 70 ? "var(--ok)" : "var(--bad)";
+      try {
+        const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+        all[id] = { score: data.score, total: data.total };
+        localStorage.setItem(KEY, JSON.stringify(all));
+      } catch (e) { /* ignore */ }
+    } catch (e) {
+      document.getElementById("drill-score").textContent = "Network error — try again.";
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Submit all answers";
+    }
   });
 })();

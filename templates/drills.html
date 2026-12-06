@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Case drills{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Case drills · {{ drills|length }} sets · {{ total_cases }} cases</p>
+  <h1>Decide, then read the debrief.</h1>
+  <p class="lead">Each drill is three short cases from one area of AI engineering. Four options per case,
+     one strongest move, and an explanation of why the other three fail. This is the format the
+     interview game uses, at lesson length.</p>
+</section>
+
+<section class="grid">
+  {% for d in drills %}
+  <article class="card">
+    <div class="card-top">
+      <span class="track">Case drill</span>
+      <span class="price free">{{ d.level }}</span>
+    </div>
+    <h3><a href="/drills/{{ d.id }}">{{ d.title }}</a></h3>
+    <p class="summary">{{ d.intro }}</p>
+    <div class="card-foot">
+      <span>{{ d.cases|length }} cases · {{ d.minutes }} min</span>
+      <span class="done" data-drill="{{ d.id }}"></span>
+      <a class="start" href="/drills/{{ d.id }}">Open →</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="how">
+  <h2>How a drill works</h2>
+  <ol>
+    <li><b>Read the situation.</b> Numbers included — the kind you would have on call.</li>
+    <li><b>Choose one of four.</b> All four sound defensible; one is the strongest engineering move.</li>
+    <li><b>Submit.</b> You get a score, an explanation, and why each alternative fails.</li>
+    <li><b>Repeat.</b> The set is short enough to redo after reading the debrief.</li>
+  </ol>
+</section>
+{% endblock %}

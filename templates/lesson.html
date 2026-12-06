@@ -49,9 +49,20 @@
     {% endfor %}
   </section>
 
+  <div class="score-panel">
+    <div class="score-cell">
+      <span class="score-label">Objective</span>
+      <b id="score">—</b>
+      <span class="score-note">quiz, cloze and reading — checked automatically</span>
+    </div>
+    <div class="score-cell">
+      <span class="score-label">Production</span>
+      <b id="prod-score">—</b>
+      <span class="score-note">your self-assessment of the written and spoken tasks</span>
+    </div>
+  </div>
   <div class="actions">
     <button id="check" class="primary">Check answers</button>
-    <span id="score" class="score"></span>
   </div>
 
   {% if lesson.thesis or lesson.inference or lesson.argument %}
@@ -122,6 +133,11 @@
       <p class="qtext">{{ lesson.summary_task.task }}</p>
       <textarea rows="5" class="summary-input" data-limit="{{ lesson.summary_task.limit }}" placeholder="Your summary…"></textarea>
       <p class="wordcount"><span>0</span> / {{ lesson.summary_task.limit }} words</p>
+      <div class="actions">
+        <button class="ghost check-summary">Check summary</button>
+        <span class="hint">Heuristic check: length, thesis, evidence, decision, caveat.</span>
+      </div>
+      <div class="summary-fb" hidden></div>
       <details><summary>Model answer</summary><p>{{ lesson.summary_task.model }}</p></details>
     </div>
   </section>
@@ -142,6 +158,26 @@
   <section class="block">
     <h2>10. Speaking</h2>
     <ul class="speak">{% for s in lesson.speaking %}<li>{{ s }}</li>{% endfor %}</ul>
+  </section>
+
+  <section class="block production-rubric">
+    <h2>Production self-assessment</h2>
+    <p class="hint">The objective score does not grade writing or speaking. Rate your own production from 1 to 5;
+       the average becomes your production score.</p>
+    {% for dim in ["Task completion", "Accuracy", "Range", "Coherence", "Fluency"] %}
+    <label class="rubric-row">
+      <span>{{ dim }}</span>
+      <select class="prod-rubric" data-dim="{{ dim }}">
+        <option value="">—</option>
+        <option value="1">1 — weak</option>
+        <option value="2">2 — developing</option>
+        <option value="3">3 — adequate</option>
+        <option value="4">4 — strong</option>
+        <option value="5">5 — C2</option>
+      </select>
+    </label>
+    {% endfor %}
+    <p class="rubric-score" id="prod-note">Production score: — (rate all five)</p>
   </section>
 
   <section class="block takeaways">

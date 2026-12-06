@@ -197,3 +197,59 @@ def test_skills_shape():
         assert item["script"]
     for case in SKILLS["cases"]:
         assert case["minutes"] == 15 and case["model"] and case["rubric"]
+
+
+# ---------- case drills ----------
+
+from app import DRILLS  # noqa: E402
+
+
+def test_drills_index(client):
+    res = client.get("/drills")
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    for drill in DRILLS:
+        assert drill["title"] in html
+
+
+def test_every_drill_page(client):
+    assert len(DRILLS) >= 8
+    for drill in DRILLS:
+        res = client.get(f"/drills/{drill['id']}")
+        assert res.status_code == 200
+        html = html_lib.unescape(res.get_data(as_text=True))
+        for case in drill["cases"]:
+            assert case["situation"] in html
+            for opt in case["options"]:
+                assert opt in html
+
+
+def test_drill_404(client):
+    assert client.get("/drills/nope").status_code == 404
+
+
+def test_drill_check_all_correct(client):
+    drill = DRILLS[0]
+    answers = {c["id"]: c["answer"] for c in drill["cases"]}
+    data = client.post(f"/api/drills/check/{drill['id']}", json={"answers": answers}).get_json()
+    assert data["score"] == data["total"] == len(drill["cases"])
+    assert data["percent"] == 100
+    assert len(data["results"][0]["wrong"]) == 3
+
+
+def test_drill_check_wrong(client):
+    drill = DRILLS[0]
+    data = client.post(f"/api/drills/check/{drill['id']}", json={"answers": {}}).get_json()
+    assert data["score"] == 0
+    assert all(r["ok"] is False for r in data["results"])
+
+
+def test_drills_shape():
+    for drill in DRILLS:
+        assert len(drill["cases"]) == 3
+        assert drill["level"] == "C1"
+        for case in drill["cases"]:
+            assert len(case["options"]) == 4
+            assert len(case["wrong"]) == 3
+            assert 0 <= case["answer"] < 4
+            assert case["explanation"]

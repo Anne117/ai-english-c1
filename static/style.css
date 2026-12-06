@@ -180,3 +180,19 @@ h1 { font-size: 42px; line-height: 1.12; letter-spacing: -.03em; margin: 0 0 14p
 .cta.alt { background: var(--card); color: var(--ink); border: 1px solid var(--line); margin-top: 12px; }
 .cta.alt p { color: var(--muted); }
 .cta.alt .eyebrow { color: var(--muted); }
+
+/* score panel and rubrics */
+.score-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 10px; }
+.score-cell { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.score-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.score-cell b { display: block; font-size: 22px; margin: 4px 0; letter-spacing: -.02em; }
+.score-note { font-size: 12px; color: var(--muted); }
+.rubric-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; }
+.rubric-row select { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; background: var(--card); min-width: 170px; }
+.rubric-score { font-size: 14px; font-weight: 600; margin: 12px 0 0; }
+.summary-fb { margin-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+.check-item.ok { color: var(--ok); }
+.check-item.bad { color: var(--bad); }
+.unlock-note { font-size: 13px; color: var(--ok); margin: 10px 0 6px; }
+.case-reveal { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 640px) { .score-panel { grid-template-columns: 1fr; } .rubric-row { flex-direction: column; align-items: flex-start; } }

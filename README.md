@@ -78,15 +78,42 @@ three options fails, and a one-line takeaway. After eight rounds the player gets
 
 ![Case](docs/case.png)
 
+## Case drills
+
+Eight short sets, three cases each (24 cases). One situation, four plausible decisions, one best
+move. Every case ends with a debrief explaining why the other three fail.
+
+| Drill | Focus |
+|---|---|
+| Inference Economics | batching, context cost, caching |
+| Reliability Under Load | saturation, autoscaling, fallback |
+| Evaluation Traps | contamination, judge bias, metric mismatch |
+| Agents and Tools | retries, argument validation, step limits |
+| Security and Privacy | injection, PII logs, memorisation |
+| Data and Drift | semantic change, seasonality, label delay |
+| Business Trade-offs | unit cost, deadlines, scope cuts |
+| Incident Decisions | rollback, postmortem, customer comms |
+
+![Case drills](docs/drills.png)
+
+## Scores: objective and production
+
+Lessons report two numbers. **Objective** covers quiz, cloze and reading items and is checked
+automatically. **Production** is your self-assessment of the writing and speaking tasks on five
+dimensions (task completion, accuracy, range, coherence, fluency). They are shown separately so that
+a high objective score is not mistaken for C1 writing ability.
+
 ## Skills lab
 
 ![Skills lab](docs/skills.png)
 
-- **Listening** — two technical talk excerpts read aloud by the browser's speech synthesis, three
-  questions each, transcript hidden until you answer.
-- **Timed case study** — two 15-minute cases with a live countdown, model answer and rubric.
-- **Speaking** — three prompts with a recorder (MediaRecorder), playback and a self-assessment
-  checklist.
+- **Listening** — two technical talk excerpts read aloud by browser speech synthesis, three questions
+  each. The transcript unlocks only after a perfect check, and re-locks if you change an answer.
+- **Timed case study** — two 15-minute cases. The clock cannot be restarted while running; the model
+  answer and rubric unlock when the timer ends or when you press “Finish case”. Reset starts a new
+  attempt.
+- **Speaking** — three prompts with a recorder (MediaRecorder), playback and a five-dimension rubric
+  (fluency, coherence, grammar, pronunciation, vocabulary) that produces a production score.
 
 ## Sources
 
@@ -109,6 +136,8 @@ python app.py            # http://127.0.0.1:8097
 - `POST /api/game/check/<case_id>` with `{"answer": 0}` returns the verdict, the correct option,
   the explanation, the takeaway and why each wrong option fails.
 - `POST /api/skills/listening/<id>` with `{"answers": {"0": 1, ...}}` scores listening questions.
+- `POST /api/drills/check/<drill_id>` with `{"answers": {"case-id": 1, ...}}` returns a score, a
+  debrief and why each wrong option fails.
 - `GET /healthz` — liveness, lesson, case and listening counts.
 
 ## Tests
@@ -117,9 +146,10 @@ python app.py            # http://127.0.0.1:8097
 python -m pytest tests -q
 ```
 
-Covers catalog rendering, every lesson and case page, 404s, lesson checks (including reading and
-argument items), game verdicts, the result page, the skills lab, listening scoring, and the shape of
-every lesson (5 quiz, 5 cloze, 2 stretch) and case (4 options, 3 distractors, one answer).
+Covers catalog rendering, every lesson, case, drill and skills page, 404s, lesson checks (including
+reading and argument items), game verdicts, the result page, listening scoring, drill verdicts, and
+the shape of every lesson (5 quiz, 5 cloze, 2 stretch), case (4 options, 3 distractors) and drill
+(3 cases, 4 options, 3 explanations).
 
 ## Limitations
 
@@ -135,8 +165,10 @@ RAG-оценка, prompt injection и production readiness. В каждом ур
 тест, cloze, поиск главного тезиса и вывода, разбор claim/evidence/assumption, сравнение
 trade-off, сжатие до 100 слов, C2-блок на смену регистра и вопросы для говорения. Отдельно —
 бизнес-игра «собеседование»: восемь кейсов, по четыре похожих варианта, один сильный ход и разбор,
-почему остальные не подходят; и Skills lab: аудирование, кейс на 15 минут и запись речи.
-Прогресс хранится в браузере.
+почему остальные не подходят; Case drills — восемь наборов по три кейса (24 кейса) с разбором
+каждого варианта; и Skills lab: аудирование с закрытым до правильного ответа транскриптом, кейс
+на 15 минут с заблокированным таймером и запись речи с рубрикой. В уроках два счёта: objective
+(тесты, cloze, чтение) и production (самооценка письма и речи). Прогресс хранится в браузере.
 
 ## License
 
