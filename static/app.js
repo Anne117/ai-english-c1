@@ -701,6 +701,14 @@
   const pop = document.createElement("div");
   pop.id = "sel-popup";
   pop.hidden = true;
+  let popTimer = null;
+  function schedulePopHide() {
+    clearTimeout(popTimer);
+    popTimer = setTimeout(() => { pop.hidden = true; }, 4000);
+  }
+  pop.addEventListener("mouseenter", () => clearTimeout(popTimer));
+  pop.addEventListener("mouseleave", schedulePopHide);
+
   pop.innerHTML = '<div class="sel-src"></div><div class="sel-ru"></div><div class="sel-note"></div><button type="button" class="sel-add" hidden>＋ В карточки</button><button type="button" class="sel-close" aria-label="Close">×</button>';
   document.body.appendChild(pop);
 
@@ -713,6 +721,7 @@
   }
 
   function hidePopup() {
+    clearTimeout(popTimer);
     pop.hidden = true;
   }
 
@@ -751,6 +760,7 @@
     pop.style.bottom = "20px";
     const data = await translate(text);
     pop.querySelector(".sel-ru").textContent = data.translation || "Перевод недоступен.";
+    schedulePopHide();
     const label = data.source === "glossary" ? "словарь курса" : "автоперевод";
     pop.querySelector(".sel-note").textContent = label;
     const addBtn = pop.querySelector(".sel-add");
@@ -1197,10 +1207,18 @@
 
   const cache = new Map();
   let timer = null;
+  let hideTimer = null;
   let current = null;
   let currentTrans = "";
 
-  function hide() { tip.hidden = true; }
+  function hide() {
+    clearTimeout(hideTimer);
+    tip.hidden = true;
+  }
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 4000);
+  }
   function pos(x, y) {
     tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - 300)) + "px";
     tip.style.top = Math.min(y + 18, window.innerHeight - 130) + "px";
@@ -1235,6 +1253,7 @@
     tip.querySelector(".ht-add").hidden = true;
     pos(x, y);
     tip.hidden = false;
+    scheduleHide();
 
     let translation = cache.get(word.toLowerCase());
     if (translation === undefined) {
@@ -1260,8 +1279,12 @@
       const added = window.addVocabCard ? window.addVocabCard(word, translation) : false;
       add.textContent = added ? "✓ Добавлено" : "Уже в карточках";
       add.disabled = true;
+      scheduleHide();
     };
   }
+
+  tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  tip.addEventListener("mouseleave", scheduleHide);
 
   document.addEventListener("mousemove", (e) => {
     if (e.target.closest && e.target.closest("#hover-tip")) return;
