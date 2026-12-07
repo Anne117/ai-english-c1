@@ -24,7 +24,7 @@
           <source src="{{ url_for('static', filename='audio/listening-' ~ item.id ~ '.m4a') }}?v={{ asset_version }}" type="audio/mp4">
           <source src="{{ url_for('static', filename='audio/listening-' ~ item.id ~ '.mp3') }}?v={{ asset_version }}" type="audio/mpeg">
         </audio>
-        <button class="ghost play" data-id="{{ item.id }}" hidden>▶ Browser voice</button>
+        <button class="primary play" data-id="{{ item.id }}">▶ Play</button>
         <select class="rate fallback-only" aria-label="Speed" hidden>
           <option value="0.85">0.85×</option>
           <option value="1" selected>1×</option>

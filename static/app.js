@@ -318,20 +318,39 @@
     const play = card.querySelector(".play");
     const rate = card.querySelector(".rate");
     const audioEl = card.querySelector(".listen-audio");
+    let audioBroken = false;
     if (audioEl) {
       audioEl.addEventListener("error", () => {
-        play.hidden = false;
+        audioBroken = true;
+        play.textContent = "▶ Browser voice";
         rate.hidden = false;
         card.querySelectorAll(".fallback-only").forEach((el) => { el.hidden = false; });
         const voiceSel = card.querySelector(".voice");
         if (voiceSel && voiceSel.options.length < 2) voiceSel.hidden = true;
       });
-      audioEl.addEventListener("loadedmetadata", () => { play.hidden = true; });
+      audioEl.addEventListener("play", () => { play.textContent = "⏸ Pause"; });
+      audioEl.addEventListener("pause", () => { play.textContent = "▶ Play"; });
+      audioEl.addEventListener("ended", () => { play.textContent = "▶ Play"; });
     }
     const wrap = card.querySelector(".transcript-wrap");
     const scoreEl = card.querySelector("[data-lscore]");
 
     play.addEventListener("click", async () => {
+      if (audioEl && !audioBroken) {
+        if (audioEl.paused) {
+          const attempt = audioEl.play();
+          if (attempt && attempt.catch) {
+            attempt.catch(() => {
+              audioBroken = true;
+              play.textContent = "▶ Browser voice";
+              rate.hidden = false;
+            });
+          }
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
       const text = card.querySelector(".script-text").textContent;
       if (!("speechSynthesis" in window)) {
         play.textContent = "No voice available — use the transcript after answering";
