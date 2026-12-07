@@ -40,6 +40,13 @@ def test_check_all_correct(client):
     lesson = LESSONS[0]
     answers = {q["id"]: q["answer"] for q in lesson["quiz"]}
     answers.update({c["id"]: c["answer"] for c in lesson["cloze"]})
+    if lesson.get("thesis"):
+        answers["thesis"] = lesson["thesis"]["answer"]
+    if lesson.get("inference"):
+        answers["inference"] = lesson["inference"]["answer"]
+    if lesson.get("argument"):
+        for i, q in enumerate(lesson["argument"]["questions"]):
+            answers[f"arg{i}"] = q["answer"]
     res = client.post(f"/api/check/{lesson['id']}", json={"answers": answers})
     data = res.get_json()
     assert data["score"] == data["total"]
@@ -394,4 +401,10 @@ def test_sidebar_and_burger(client):
     assert 'id="sidebar"' in html
     assert 'id="menu-toggle"' in html
     assert 'id="overlay"' in html
-    assert "Lessons by difficulty" in html
+    assert "Lessons by language level" in html
+
+
+def test_lessons_ranked_by_language_score():
+    scores = [l["language_score"] for l in LESSONS]
+    assert scores == sorted(scores)
+    assert all(l["difficulty"] in (1, 2, 3, 4) for l in LESSONS)

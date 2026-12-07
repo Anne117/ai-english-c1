@@ -146,8 +146,10 @@ English meaning and an example. Swipe right if you know it, left if you don't; t
 
 ## Layout and navigation
 
-Lessons are ranked from **Foundation** to **Expert** and sorted by that rank in the catalog and in
-the sidebar. On desktop the site uses a left navigation rail: section links, the full lesson list
+Lessons are ranked by **English language difficulty**, not by topic: readability (Flesch–Kincaid),
+average sentence length and average word length are computed from each lesson's context text and
+combined into a score. The catalogue and the sidebar are sorted from Foundation to Expert by that
+score. On desktop the site uses a left navigation rail: section links, the full lesson list
 with difficulty dots, and a theme switch. On phones the rail becomes a burger menu with a dimmed
 overlay and closes on navigation, overlay click or Escape.
 

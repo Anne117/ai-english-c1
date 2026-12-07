@@ -25,7 +25,7 @@ VOCAB = json.loads((BASE / "data/vocab.json").read_text(encoding="utf-8"))
 DIFFICULTY_LABELS = {1: "Foundation", 2: "Core", 3: "Advanced", 4: "Expert"}
 for _lesson in LESSONS:
     _lesson["difficulty_label"] = DIFFICULTY_LABELS.get(_lesson.get("difficulty", 2), "Core")
-LESSONS.sort(key=lambda item: (item.get("difficulty", 2), item["title"]))
+LESSONS.sort(key=lambda item: (item.get("difficulty", 2), item.get("language_score", 0)))
 TRANSLATION_CACHE: dict[str, str] = {}
 
 app = Flask(__name__)

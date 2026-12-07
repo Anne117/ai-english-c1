@@ -3,7 +3,7 @@
 {% block content %}
 <article class="lesson" data-lesson="{{ lesson.id }}">
   <a class="back" href="/">← Catalog</a>
-  <p class="eyebrow">{{ lesson.track }} · {{ lesson.difficulty_label }} · {{ lesson.minutes }} min · {{ lesson.price }}</p>
+  <p class="eyebrow">{{ lesson.track }} · Language: {{ lesson.difficulty_label }} · {{ lesson.minutes }} min · {{ lesson.price }}</p>
   <h1>{{ lesson.title }}</h1>
   <p class="lead">{{ lesson.summary }}</p>
   <p class="translate-hint">Выделите слово или фразу — появится кнопка «Перевести». Кнопка <b>RU</b> рядом с объяснением показывает его по-русски.</p>
