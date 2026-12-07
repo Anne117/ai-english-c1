@@ -1220,8 +1220,14 @@
     hideTimer = setTimeout(hide, 4000);
   }
   function pos(x, y) {
-    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - 300)) + "px";
-    tip.style.top = Math.min(y + 18, window.innerHeight - 130) + "px";
+    const width = 290;
+    const height = 120;
+    let left = x + 18;
+    if (left + width > window.innerWidth - 8) left = x - width - 18;
+    let top = y + 22;
+    if (top + height > window.innerHeight - 8) top = y - height - 22;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
   }
 
   function wordAt(x, y) {
@@ -1232,6 +1238,10 @@
       if (p) { range = document.createRange(); range.setStart(p.offsetNode, p.offset); }
     }
     if (!range || !range.startContainer || range.startContainer.nodeType !== 3) return null;
+    /* caretRangeFromPoint snaps to the nearest line; require the point to be on it */
+    const caret = range.getBoundingClientRect();
+    if (caret && (x < caret.left - 3 || x > caret.right + 3 ||
+                  y < caret.top - 3 || y > caret.bottom + 3)) return null;
     const node = range.startContainer;
     const text = node.textContent || "";
     const offset = Math.min(range.startOffset, text.length);
@@ -1242,11 +1252,13 @@
     return word.length >= 3 ? word : null;
   }
 
-  async function lookup(x, y) {
-    const word = wordAt(x, y);
+  let mouse = { x: 0, y: 0 };
+
+  async function lookup(x, y, word) {
     if (!word) { hide(); return; }
-    if (document.body.dataset.lastHover === word && !tip.hidden) { pos(x, y); return; }
-    document.body.dataset.lastHover = word;
+    /* the pointer may have moved on while the timer was pending */
+    if (wordAt(mouse.x, mouse.y) !== word) return;
+    if (word === current && !tip.hidden) { pos(x, y); return; }
     current = word;
     tip.querySelector(".ht-word").textContent = word;
     tip.querySelector(".ht-trans").textContent = "…";
@@ -1279,22 +1291,34 @@
       const added = window.addVocabCard ? window.addVocabCard(word, translation) : false;
       add.textContent = added ? "✓ Добавлено" : "Уже в карточках";
       add.disabled = true;
-      scheduleHide();
     };
   }
 
   tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
-  tip.addEventListener("mouseleave", scheduleHide);
 
   document.addEventListener("mousemove", (e) => {
+    mouse = { x: e.clientX, y: e.clientY };
     if (e.target.closest && e.target.closest("#hover-tip")) return;
-    if (!e.target.closest || !e.target.closest(ALLOWED)) { hide(); return; }
     const sel = window.getSelection();
-    if (sel && !sel.isCollapsed) { hide(); return; }
+    if (sel && !sel.isCollapsed) { clearTimeout(timer); hide(); return; }
+
+    const x = e.clientX;
+    const y = e.clientY;
+
+    /* keep the card open while the pointer travels to it */
+    if (!tip.hidden) {
+      const r = tip.getBoundingClientRect();
+      if (x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10) return;
+    }
+
+    const word = wordAt(x, y);
+    if (!word) { clearTimeout(timer); hide(); return; }
+
+    if (word === current && !tip.hidden) { pos(x, y); return; }
     clearTimeout(timer);
-    const x = e.clientX; const y = e.clientY;
-    timer = setTimeout(() => lookup(x, y), 550);
+    timer = setTimeout(() => lookup(x, y, word), 300);
   });
+
   document.addEventListener("scroll", hide, { passive: true });
   document.addEventListener("mouseleave", hide);
 })();

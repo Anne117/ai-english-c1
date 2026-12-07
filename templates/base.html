@@ -17,7 +17,7 @@
     }
   })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version }}">
 </head>
 <body>
 <header class="top">
@@ -38,6 +38,6 @@
   <span>Progress is stored in your browser. · Выделите слово для перевода; кнопка RU — объяснение по-русски.</span>
 </footer>
 {% block scripts %}{% endblock %}
-<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}?v={{ asset_version }}"></script>
 </body>
 </html>

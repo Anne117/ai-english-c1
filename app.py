@@ -27,6 +27,13 @@ TRANSLATION_CACHE: dict[str, str] = {}
 app = Flask(__name__)
 
 
+@app.context_processor
+def inject_asset_version():
+    version = str(int(max((BASE / "static/style.css").stat().st_mtime,
+                          (BASE / "static/app.js").stat().st_mtime)))
+    return {"asset_version": version}
+
+
 @app.get("/")
 def index():
     tracks = sorted({lesson["track"] for lesson in LESSONS})
