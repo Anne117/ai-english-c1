@@ -2,7 +2,7 @@
 {% block title %}Course{% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">Context-first English · C1 · AI engineering</p>
+  <p class="eyebrow">Context-first English · C1 · sorted from foundation to expert</p>
   <h1>Understand the work, not just the words.</h1>
   <p class="lead">{{ lessons|length }} lessons built from real engineering situations: inference economics, incident response,
      secrets management, evaluation, uncertainty, agent architecture and risk. Each lesson is a task, not a glossary.</p>
@@ -10,7 +10,7 @@
     <div><b>{{ lessons|length }}</b><span>lessons</span></div>
     <div><b>{{ (total_min / 60)|round(1) }} h</b><span>of material</span></div>
     <div><b>C1</b><span>target level</span></div>
-    <div><b>Free</b><span>{{ lessons|selectattr('price','equalto','Free')|list|length }} lessons</span></div>
+    <div><b>{{ lessons|selectattr('price','equalto','Free')|list|length }}</b><span>free lessons</span></div>
   </div>
 </section>
 
@@ -49,7 +49,7 @@
   <article class="card" data-track="{{ l.track }}" data-price="{{ l.price }}" data-id="{{ l.id }}">
     <div class="card-top">
       <span class="track">{{ l.track }}</span>
-      <span class="price {{ 'free' if l.price == 'Free' else 'paid' }}">{{ l.price }}</span>
+      <span class="badges"><span class="diff"><i class="lvl-dot lvl{{ l.difficulty }}"></i>{{ l.difficulty_label }}</span><span class="price {{ 'free' if l.price == 'Free' else 'paid' }}">{{ l.price }}</span></span>
     </div>
     <h3><a href="/lesson/{{ l.id }}">{{ l.title }}</a></h3>
     <p class="summary">{{ l.summary }}</p>

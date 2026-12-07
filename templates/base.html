@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#f8f9fc" id="theme-color">
 <title>AI English C1 — {% block title %}Course{% endblock %}</title>
 <script>
-  /* Set the theme before first paint to avoid a flash. */
   (function () {
     try {
       var saved = localStorage.getItem("aieng-theme");
@@ -20,23 +19,65 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version }}">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/"><span class="mark"></span> AI English <span class="lvl">C1</span></a>
-  <nav>
-    <a href="/">Lessons</a>
-    <a href="/cases">Cases</a>
-    <a href="/cards">Vocabulary</a>
-    <a href="/skills">Skills lab</a>
-  </nav>
-  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch colour theme">
-    <span class="icon" aria-hidden="true">🌙</span>
-  </button>
-</header>
-<main>{% block content %}{% endblock %}</main>
-<footer class="foot">
-  <span>Context-first English for AI engineers · C1</span>
-  <span>Progress is stored in your browser. · Выделите слово для перевода; кнопка RU — объяснение по-русски.</span>
-</footer>
+{% set p = request.path %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <a class="brand" href="/"><span class="mark"></span> AI English <span class="lvl">C1</span></a>
+      <button class="theme-toggle side-theme" type="button" aria-label="Switch colour theme">
+        <span class="icon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+
+    <nav class="side-nav">
+      <a href="/" class="{{ 'active' if p == '/' else '' }}">Lessons</a>
+      <a href="/cases" class="{{ 'active' if p.startswith('/cases') or p.startswith('/drills') or p.startswith('/business') or p.startswith('/game') else '' }}">Cases</a>
+      <a href="/cards" class="{{ 'active' if p.startswith('/cards') else '' }}">Vocabulary</a>
+      <a href="/skills" class="{{ 'active' if p.startswith('/skills') else '' }}">Skills lab</a>
+    </nav>
+
+    <div class="side-lessons">
+      <p class="side-title">Lessons by difficulty</p>
+      <ol>
+        {% for l in side_lessons %}
+        <li>
+          <a href="/lesson/{{ l.id }}" class="{{ 'active' if p == '/lesson/' ~ l.id else '' }}">
+            <span class="num">{{ "%02d"|format(loop.index) }}</span>
+            <span class="name">{{ l.title }}</span>
+            <span class="lvl-dot lvl{{ l.difficulty }}" title="{{ l.difficulty_label }}"></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="lvl-legend">
+        <span><i class="lvl-dot lvl1"></i> Foundation</span>
+        <span><i class="lvl-dot lvl2"></i> Core</span>
+        <span><i class="lvl-dot lvl3"></i> Advanced</span>
+        <span><i class="lvl-dot lvl4"></i> Expert</span>
+      </div>
+    </div>
+
+    <div class="side-foot">Progress panel — coming next</div>
+  </aside>
+
+  <div class="page">
+    <header class="top">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <a class="brand mobile-brand" href="/"><span class="mark"></span> AI English <span class="lvl">C1</span></a>
+      <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span class="icon" aria-hidden="true">🌙</span>
+      </button>
+    </header>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="foot">
+      <span>Context-first English for AI engineers · C1</span>
+      <span>Progress is stored in your browser. · Выделите слово для перевода; кнопка RU — объяснение по-русски.</span>
+    </footer>
+  </div>
+</div>
+<div class="overlay" id="overlay" hidden></div>
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='app.js') }}?v={{ asset_version }}"></script>
 </body>

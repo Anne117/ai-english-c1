@@ -22,6 +22,10 @@ BUSINESS = json.loads((BASE / "data/business_cases.json").read_text(encoding="ut
 BUSINESS_BY_ID = {case["id"]: case for case in BUSINESS}
 BUSINESS_CATEGORIES = list(dict.fromkeys(case["category"] for case in BUSINESS))
 VOCAB = json.loads((BASE / "data/vocab.json").read_text(encoding="utf-8"))
+DIFFICULTY_LABELS = {1: "Foundation", 2: "Core", 3: "Advanced", 4: "Expert"}
+for _lesson in LESSONS:
+    _lesson["difficulty_label"] = DIFFICULTY_LABELS.get(_lesson.get("difficulty", 2), "Core")
+LESSONS.sort(key=lambda item: (item.get("difficulty", 2), item["title"]))
 TRANSLATION_CACHE: dict[str, str] = {}
 
 app = Flask(__name__)
@@ -31,7 +35,8 @@ app = Flask(__name__)
 def inject_asset_version():
     version = str(int(max((BASE / "static/style.css").stat().st_mtime,
                           (BASE / "static/app.js").stat().st_mtime)))
-    return {"asset_version": version}
+    return {"asset_version": version, "side_lessons": LESSONS,
+            "difficulty_labels": DIFFICULTY_LABELS}
 
 
 @app.get("/")

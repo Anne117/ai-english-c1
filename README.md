@@ -144,6 +144,16 @@ English meaning and an example. Swipe right if you know it, left if you don't; t
 ![Vocabulary cards](docs/cards.png)
 ![Card back](docs/cards-back.png)
 
+## Layout and navigation
+
+Lessons are ranked from **Foundation** to **Expert** and sorted by that rank in the catalog and in
+the sidebar. On desktop the site uses a left navigation rail: section links, the full lesson list
+with difficulty dots, and a theme switch. On phones the rail becomes a burger menu with a dimmed
+overlay and closes on navigation, overlay click or Escape.
+
+![Desktop layout](docs/layout-desktop.png)
+![Mobile drawer](docs/layout-mobile.png)
+
 ## Navigation by blocks
 
 The site is organised into four blocks rather than by topic: **Lessons**, **Cases**,

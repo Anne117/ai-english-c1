@@ -697,29 +697,30 @@
 
 /* ---------- theme toggle and sticky header ---------- */
 (function () {
-  const btn = document.getElementById("theme-toggle");
+  const buttons = Array.from(document.querySelectorAll(".theme-toggle"));
   const meta = document.getElementById("theme-color");
   const root = document.documentElement;
 
   function apply(theme) {
     root.dataset.theme = theme;
-    if (btn) {
-      btn.querySelector(".icon").textContent = theme === "dark" ? "☀️" : "🌙";
+    buttons.forEach((btn) => {
+      const icon = btn.querySelector(".icon");
+      if (icon) icon.textContent = theme === "dark" ? "☀️" : "🌙";
       btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
       btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-    }
+    });
     if (meta) meta.content = theme === "dark" ? "#0e1118" : "#f8f9fc";
   }
 
   apply(root.dataset.theme || "light");
 
-  if (btn) {
+  buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("aieng-theme", next); } catch (e) { /* ignore */ }
       apply(next);
     });
-  }
+  });
 
   const top = document.querySelector(".top");
   if (top) {
@@ -1438,4 +1439,34 @@
 
   document.addEventListener("scroll", hide, { passive: true });
   document.addEventListener("mouseleave", hide);
+})();
+
+/* ---------- mobile navigation drawer ---------- */
+(function () {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("overlay");
+  const toggle = document.getElementById("menu-toggle");
+  if (!sidebar || !toggle) return;
+
+  function open() {
+    sidebar.classList.add("open");
+    overlay.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    document.body.classList.add("menu-open");
+  }
+  function close() {
+    sidebar.classList.remove("open");
+    overlay.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+  }
+
+  toggle.addEventListener("click", () => {
+    if (sidebar.classList.contains("open")) close(); else open();
+  });
+  overlay.addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  sidebar.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", () => { if (window.innerWidth <= 980) close(); });
+  });
 })();

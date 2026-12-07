@@ -269,7 +269,7 @@ def test_drills_shape():
 
 def test_theme_and_mobile_markup(client):
     html = client.get("/").get_data(as_text=True)
-    assert 'id="theme-toggle"' in html
+    assert 'class="theme-toggle"' in html
     assert "aieng-theme" in html
     assert 'name="viewport"' in html and "width=device-width" in html
 
@@ -380,3 +380,18 @@ def test_vocab_shape():
     assert len(terms) == len(set(terms))
     for card in VOCAB:
         assert card["term"] and card["translation"] and card["meaning"]
+
+
+def test_lessons_sorted_by_difficulty():
+    levels = [l["difficulty"] for l in LESSONS]
+    assert levels == sorted(levels)
+    assert all(1 <= n <= 4 for n in levels)
+    assert all(l["difficulty_label"] for l in LESSONS)
+
+
+def test_sidebar_and_burger(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="sidebar"' in html
+    assert 'id="menu-toggle"' in html
+    assert 'id="overlay"' in html
+    assert "Lessons by difficulty" in html
