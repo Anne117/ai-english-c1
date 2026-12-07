@@ -176,7 +176,7 @@ h1 { font-size: 42px; line-height: 1.12; letter-spacing: -.03em; margin: 0 0 14p
 .listen-head, .case-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
 .listen-head h3, .case-head h3, .speaking h3 { margin: 0 0 6px; font-size: 18px; }
 .listen-controls { display: flex; gap: 8px; align-items: center; }
-.rate { border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; background: var(--card); }
+.rate, .voice { border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; background: var(--card); }
 .transcript { margin-top: 14px; font-size: 14px; }
 .transcript summary { cursor: pointer; color: var(--accent); }
 .transcript p { color: var(--muted); }

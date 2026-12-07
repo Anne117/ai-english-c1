@@ -264,6 +264,54 @@
   const listenCards = document.querySelectorAll(".listen-card");
   if (!listenCards.length) return;
 
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let voices = [];
+
+  function englishVoices() {
+    return voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  }
+  function voiceScore(v) {
+    let score = 0;
+    if (/^en-GB/i.test(v.lang)) score += 3;
+    if (/natural|neural/i.test(v.name)) score += 4;
+    if (/google/i.test(v.name)) score += 2;
+    if (/microsoft/i.test(v.name)) score += 1;
+    if (/female|samantha|sonia|libby|aria|jenny|emma/i.test(v.name)) score += 1;
+    return score;
+  }
+  function bestVoice() {
+    const en = englishVoices();
+    return en.length ? en.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] : null;
+  }
+  function refreshVoices() {
+    voices = synth ? synth.getVoices() : [];
+  }
+  refreshVoices();
+  if (synth) synth.addEventListener("voiceschanged", refreshVoices);
+
+  function waitForVoices(timeout) {
+    return new Promise((resolve) => {
+      if (voices.length) return resolve();
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      setTimeout(finish, timeout || 1200);
+      if (synth) synth.addEventListener("voiceschanged", finish, { once: true });
+    });
+  }
+
+  function fillVoiceSelect(select) {
+    const en = englishVoices();
+    if (!select || !en.length) return;
+    if (select.options.length) return;
+    en.sort((a, b) => voiceScore(b) - voiceScore(a)).forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v.name;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      select.appendChild(opt);
+    });
+    select.hidden = en.length < 2;
+  }
+
   let current = null;
   listenCards.forEach((card) => {
     const id = card.dataset.listening;
@@ -272,7 +320,7 @@
     const wrap = card.querySelector(".transcript-wrap");
     const scoreEl = card.querySelector("[data-lscore]");
 
-    play.addEventListener("click", () => {
+    play.addEventListener("click", async () => {
       const text = card.querySelector(".script-text").textContent;
       if (!("speechSynthesis" in window)) {
         play.textContent = "No voice available — use the transcript after answering";
@@ -288,13 +336,29 @@
         play.textContent = "⏸ Pause";
         return;
       }
+      await waitForVoices(1200);
+      refreshVoices();
+      const voiceSelect = card.querySelector(".voice");
+      fillVoiceSelect(voiceSelect);
+      let voice = null;
+      if (voiceSelect && voiceSelect.value) {
+        voice = englishVoices().find((v) => v.name === voiceSelect.value) || null;
+      }
+      if (!voice) voice = bestVoice();
+      if (!voice) {
+        play.textContent = "No English voice found — add one in browser settings";
+        return;
+      }
       speechSynthesis.cancel();
       current = id;
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-GB";
-      utter.rate = Number(rate.value);
+      utter.voice = voice;
+      utter.lang = voice.lang;
+      utter.rate = Number(rate.value) * 0.97;
+      utter.pitch = 1.0;
       utter.onend = () => { play.textContent = "▶ Play"; };
       play.textContent = "⏸ Pause";
+      play.title = "Voice: " + voice.name;
       speechSynthesis.speak(utter);
     });
 
@@ -1295,6 +1359,10 @@
   }
 
   tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  tip.addEventListener("mouseleave", () => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, 500);
+  });
 
   document.addEventListener("mousemove", (e) => {
     mouse = { x: e.clientX, y: e.clientY };
@@ -1312,7 +1380,13 @@
     }
 
     const word = wordAt(x, y);
-    if (!word) { clearTimeout(timer); hide(); return; }
+    if (!word) {
+      clearTimeout(timer);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hide, 500);
+      return;
+    }
+    clearTimeout(hideTimer);
 
     if (word === current && !tip.hidden) { pos(x, y); return; }
     clearTimeout(timer);
