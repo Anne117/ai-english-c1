@@ -333,6 +333,10 @@ def test_business_shape_and_randomisation():
         sentences = [s for s in case["scenario"].replace("?", ".").split(".") if s.strip()]
         assert 5 <= len(sentences) <= 7
         assert case["difficulty"] in {"Intermediate", "Advanced"}
+        lengths = [len(o.split()) for o in case["options"]]
+        assert max(lengths) / min(lengths) <= 1.35, case["id"]
+        mean = sum(lengths) / len(lengths)
+        assert 0.75 <= lengths[case["answer"]] / mean <= 1.25, case["id"]
 
 
 # ---------- vocabulary cards ----------
