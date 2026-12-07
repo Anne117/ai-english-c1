@@ -189,12 +189,24 @@ def test_listening_404(client):
 
 
 def test_skills_shape():
-    assert len(SKILLS["listening"]) >= 2
+    assert len(SKILLS["listening"]) >= 6
     assert len(SKILLS["cases"]) >= 2
     assert len(SKILLS["speaking"]) >= 2
     for item in SKILLS["listening"]:
         assert len(item["questions"]) == 3
         assert item["script"]
+        script = item["script"].lower()
+        for q in item["questions"]:
+            correct = q["options"][q["answer"]].lower().strip(".")
+            assert correct not in script, (item["id"], correct)
+
+
+def test_listening_audio_files():
+    from app import BASE
+    for item in SKILLS["listening"]:
+        audio = BASE / "static/audio" / f"listening-{item['id']}.m4a"
+        assert audio.exists(), item["id"]
+        assert audio.stat().st_size > 10_000, item["id"]
     for case in SKILLS["cases"]:
         assert case["minutes"] == 15 and case["model"] and case["rubric"]
 

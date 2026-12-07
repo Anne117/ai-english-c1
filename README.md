@@ -154,8 +154,9 @@ game in one place.
 
 ![Skills lab](docs/skills.png)
 
-- **Listening** — two technical talk excerpts read aloud by browser speech synthesis, three questions
-  each. The transcript unlocks only after a perfect check, and re-locks if you change an answer.
+- **Listening** — six short technical talks with pre-recorded English audio, three questions each.
+  Answers are paraphrased rather than read aloud, so you have to understand the point. The transcript
+  unlocks only after a perfect check, and re-locks if you change an answer.
 - **Timed case study** — two 15-minute cases. The clock cannot be restarted while running; the model
   answer and rubric unlock when the timer ends or when you press “Finish case”. Reset starts a new
   attempt.

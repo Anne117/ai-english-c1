@@ -1,25 +1,249 @@
 {
   "listening": [
     {
-      "id": "capacity-talk",
-      "title": "Capacity planning under bursty load",
-      "context": "A conference talk excerpt. Listen once without reading, answer, then check the transcript.",
-      "script": "Let me start with the number that matters. Our p99 latency is nine hundred milliseconds, and the service level objective says eight hundred. At two in the afternoon we see one hundred and forty requests per second, and the queue starts to grow. Utilisation is ninety-eight percent, which sounds efficient but is actually saturation: the GPU has no headroom to absorb bursts. The fix is not a bigger batch, because bigger batches increase queueing delay. We need either more replicas, or admission control that sheds low-priority traffic before the queue grows. In the next slide I will show what happened when we capped context length at eight thousand tokens.",
+      "id": "latency-line",
+      "title": "The latency line",
+      "context": "A platform engineer opens a capacity review. Listen for the numbers behind the numbers.",
+      "script": "Before we look at the graphs, let me give you the contract. We publish a target of eight hundred milliseconds at the ninety-ninth percentile. In this morning's run we were a hundred milliseconds past that line. People sometimes assume the machine is idle; in fact there is almost nothing left, so when a burst arrives it has nowhere to go and the queue simply grows. One suggestion was to make the batches bigger. That would help the utilisation number look better, but every request in the batch would wait longer, so I don't think it is the answer.",
       "questions": [
-        {"q": "What is the current p99 latency?", "options": ["800 ms", "900 ms", "140 ms", "98 ms"], "answer": 1, "explanation": "The speaker says p99 is 900 ms against an 800 ms SLO."},
-        {"q": "Why does 98% utilisation worry the speaker?", "options": ["It wastes electricity", "There is no headroom to absorb bursts", "It means the batch is too small", "It reduces accuracy"], "answer": 1, "explanation": "High utilisation with a growing queue signals saturation, not efficiency."},
-        {"q": "Which fix does the speaker explicitly reject?", "options": ["More replicas", "Admission control", "A bigger batch", "Shorter context"], "answer": 2, "explanation": "Bigger batches increase queueing delay."}
+        {
+          "q": "How far is the service from its published target?",
+          "options": [
+            "It meets the target comfortably.",
+            "It is about a hundred milliseconds over.",
+            "It is roughly three hundred milliseconds over.",
+            "It is twice the published target."
+          ],
+          "answer": 1,
+          "explanation": "The target is 800 ms and the service is 100 ms past it, so the current figure is about 900 ms."
+        },
+        {
+          "q": "What worries the speaker about the machine?",
+          "options": [
+            "It consumes too much power.",
+            "It has no spare capacity for sudden traffic.",
+            "Its batches are too small to be efficient.",
+            "Its prediction quality is falling."
+          ],
+          "answer": 1,
+          "explanation": "Almost nothing is left, so bursts have nowhere to go and the queue grows."
+        },
+        {
+          "q": "Why does the speaker reject larger batches?",
+          "options": [
+            "They reduce answer quality.",
+            "They make every request wait longer.",
+            "They require more storage.",
+            "They make deployment more complex."
+          ],
+          "answer": 1,
+          "explanation": "A larger batch may improve the utilisation figure, but each request in it waits longer."
+        }
       ]
     },
     {
-      "id": "incident-review",
-      "title": "Incident review: the quiet regression",
-      "context": "An excerpt from a blameless postmortem read aloud by the incident commander.",
-      "script": "At zero two forty the on-call engineer saw click-through drop by thirty percent with no change in error rate or latency. The deploy at zero zero fifty had included a model update and a feature pipeline change. The team rolled back the model first because it was the cheapest reversible step. Click-through recovered partially, which pointed at the feature pipeline. The postmortem separated detection, which took forty minutes, from diagnosis, which took two hours. The action item was not a better model; it was an alarm on the ratio of item age to user session length.",
+      "id": "quiet-regression",
+      "title": "The quiet regression",
+      "context": "An incident commander reads from a postmortem. The numbers are implied, not announced.",
+      "script": "The alert that woke us was not an error page. It was the business metric. Clicks had fallen by nearly a third while response times and error counts looked perfectly normal. The previous release contained two changes: a new ranking model and a different way of calculating how old an item is. We reverted the model because it was the cheapest thing we could undo in minutes. That brought part of the drop back, which told us the other change mattered too. Looking back, the signal we should have watched was not age on its own, but age relative to how long a session lasts.",
       "questions": [
-        {"q": "What was the first symptom?", "options": ["A latency spike", "A 30% drop in click-through", "A 500 error storm", "A GPU failure"], "answer": 1, "explanation": "The regression was in quality, not availability."},
-        {"q": "Why was the model rolled back first?", "options": ["It was certainly the cause", "It was the cheapest reversible step", "The pipeline could not be rolled back", "The vendor required it"], "answer": 1, "explanation": "Rollback was a low-cost way to test and restore a baseline."},
-        {"q": "What was the action item?", "options": ["Retrain the model", "Add an alarm on item age versus session length", "Hire another on-call engineer", "Remove the feature pipeline"], "answer": 1, "explanation": "The fix targeted detection of the actual drift signal."}
+        {
+          "q": "What first showed that something was wrong?",
+          "options": [
+            "A sudden rise in response time.",
+            "A fall in a business metric.",
+            "A flood of server errors.",
+            "A failed deployment."
+          ],
+          "answer": 1,
+          "explanation": "The first signal was clicks falling, not latency or errors."
+        },
+        {
+          "q": "Why was the model reverted before anything else?",
+          "options": [
+            "It was certainly the cause.",
+            "It could be undone quickly and cheaply.",
+            "The pipeline could not be reverted at all.",
+            "A vendor required the rollback."
+          ],
+          "answer": 1,
+          "explanation": "It was the cheapest reversible step and could be undone in minutes."
+        },
+        {
+          "q": "What should have raised the alarm earlier?",
+          "options": [
+            "Item age by itself.",
+            "How item age compares with session length.",
+            "The number of on-call engineers.",
+            "The size of the feature pipeline."
+          ],
+          "answer": 1,
+          "explanation": "The useful signal was the ratio of item age to session length."
+        }
+      ]
+    },
+    {
+      "id": "startup-tax",
+      "title": "The startup tax",
+      "context": "A mobile team explains why their app felt slow even though the backend was fast.",
+      "script": "Our app felt slow, but only for the first few seconds. We measured the cold start and found that we were making eleven network calls before the first screen appeared: profile, flags, recommendations, and so on. None of them was slow on its own; together they added up. The team's first idea was to buy a faster backend. What actually fixed it was drawing a line: the first screen needs three of those calls, and the rest can arrive later, after the user is already reading. The perceived speed changed completely without a single new server.",
+      "questions": [
+        {
+          "q": "What was actually causing the slow start?",
+          "options": [
+            "The backend was too slow.",
+            "Too many calls were made before the first screen.",
+            "The app leaked memory.",
+            "The network provider throttled traffic."
+          ],
+          "answer": 1,
+          "explanation": "Eleven calls had to finish before anything appeared, and their delays added up."
+        },
+        {
+          "q": "Which change solved the problem?",
+          "options": [
+            "Buying faster servers.",
+            "Showing the screen after only the essential calls.",
+            "Removing the first screen entirely.",
+            "Caching all eleven calls."
+          ],
+          "answer": 1,
+          "explanation": "Only three calls were needed for the first screen; the rest could arrive later."
+        },
+        {
+          "q": "What does the speaker suggest about perceived speed?",
+          "options": [
+            "It depends mostly on hardware.",
+            "It improves when useful content appears sooner.",
+            "It cannot be measured reliably.",
+            "It matters less than throughput."
+          ],
+          "answer": 1,
+          "explanation": "The experience changed because the user saw content earlier, not because the servers got faster."
+        }
+      ]
+    },
+    {
+      "id": "vendor-region",
+      "title": "The vendor question",
+      "context": "A procurement call about an AI vendor. Listen for the condition attached to the recommendation.",
+      "script": "We liked the product, and the pilot answered our accuracy questions. The thing that nearly killed the deal had nothing to do with quality. Their default setup processes everything in a region we are not allowed to use for customer records, and the contract language was vague about it. The vendor does offer a local region, but it costs more and needs a separate agreement. My recommendation is not to walk away. It is to make local processing a condition of the contract before we send a single real record.",
+      "questions": [
+        {
+          "q": "What was the main obstacle to the deal?",
+          "options": [
+            "The product's accuracy was too low.",
+            "Where the data would be processed.",
+            "The cost of the pilot.",
+            "The vendor's support hours."
+          ],
+          "answer": 1,
+          "explanation": "The default processing region was not approved for customer records."
+        },
+        {
+          "q": "What does the speaker recommend?",
+          "options": [
+            "Walk away from the vendor.",
+            "Sign only if processing stays in an approved region.",
+            "Send a small sample and decide later.",
+            "Use the default region temporarily."
+          ],
+          "answer": 1,
+          "explanation": "Local processing should become a contractual condition before real records are sent."
+        },
+        {
+          "q": "What did the pilot establish?",
+          "options": [
+            "That the product meets the accuracy requirement.",
+            "That the contract is already compliant.",
+            "That local processing is inexpensive.",
+            "That no agreement is needed."
+          ],
+          "answer": 0,
+          "explanation": "The pilot answered the accuracy questions; the legal questions remained open."
+        }
+      ]
+    },
+    {
+      "id": "leaderboard-trap",
+      "title": "The leaderboard trap",
+      "context": "An evaluation lead reflects on a model that won a public benchmark but lost in production.",
+      "script": "The new model won the public leaderboard by a comfortable margin, so everyone assumed the rollout would be easy. In production, the people who actually used it preferred the old one. When we looked closer, the public test had been around for years, and the differences it rewards are not the ones our users care about. It scores short answers highly, while our customers need the steps explained. We are not saying the model is bad. We are saying the number we celebrated was answering a different question from the one we needed.",
+      "questions": [
+        {
+          "q": "What happened after the rollout?",
+          "options": [
+            "Users preferred the new model.",
+            "Users preferred the previous model.",
+            "Accuracy collapsed completely.",
+            "The service went down."
+          ],
+          "answer": 1,
+          "explanation": "The people actually using it preferred the old model."
+        },
+        {
+          "q": "Why did the public score mislead the team?",
+          "options": [
+            "The test was too new.",
+            "It measured something users do not value.",
+            "The model was too small.",
+            "The test data had leaked."
+          ],
+          "answer": 1,
+          "explanation": "The benchmark rewarded short answers, while users needed explanations."
+        },
+        {
+          "q": "What is the speaker's conclusion?",
+          "options": [
+            "The model is unusable.",
+            "The benchmark answered a different question.",
+            "The users are wrong.",
+            "Rollouts should never be measured."
+          ],
+          "answer": 1,
+          "explanation": "The number was valid for the benchmark, not for the product question."
+        }
+      ]
+    },
+    {
+      "id": "bill-growth",
+      "title": "The bill that grew",
+      "context": "A finance and engineering review of an internal assistant. The reason for the overrun is implied.",
+      "script": "In the pilot, a request cost us about two cents, and everyone was comfortable. When we opened it to the whole company, the bill was four times higher than the forecast, even though the number of people was only what we planned. The reason was not the price per token. People were pasting long documents into the box, and a few teams had built workflows that kept the whole conversation alive. We fixed it not by banning anything, but by sending short questions to a cheaper path and by charging each team for what it used.",
+      "questions": [
+        {
+          "q": "Why did the bill exceed the forecast?",
+          "options": [
+            "The provider raised its prices.",
+            "People used the product differently than expected.",
+            "The pilot had been subsidised.",
+            "The forecast ignored headcount."
+          ],
+          "answer": 1,
+          "explanation": "Long documents and persistent conversations changed consumption, not the unit price."
+        },
+        {
+          "q": "How was the problem addressed?",
+          "options": [
+            "By banning long documents.",
+            "By routing simple requests cheaply and showing teams their spend.",
+            "By reducing the number of users.",
+            "By negotiating a discount."
+          ],
+          "answer": 1,
+          "explanation": "Cheaper routing for short questions plus team-level budgets addressed the behaviour."
+        },
+        {
+          "q": "What does the speaker imply about AI costs?",
+          "options": [
+            "Cost per request is fixed.",
+            "Usage behaviour shapes the unit economics.",
+            "Only the model price matters.",
+            "Pilots cannot predict anything."
+          ],
+          "answer": 1,
+          "explanation": "The same price per token produced a very different bill once behaviour changed."
+        }
       ]
     }
   ],
@@ -31,7 +255,13 @@
       "brief": "An LLM assistant serves 120 req/s at peak. p99 is 780 ms against an 800 ms SLO; GPU utilisation is 86%, average batch 4. Marketing plans a launch that is expected to triple traffic in six weeks. A load test at 3x showed p99 of 1.9 s, GPU utilisation 99%, queue depth growing continuously, and a 12% timeout rate. The service uses a 32k context window and no admission control.",
       "task": "Write a short assessment and a 30-day plan: what is actually limiting throughput, what you would change in the next week, and what must be true before launch. 200–250 words.",
       "model": "The service is capacity-bound, not batch-bound. At 3x load, utilisation reaches 99% while the queue grows without bound, which is the signature of saturation: arrivals exceed service rate and tail latency inflates because requests wait. Average batch 4 is low, so batching could improve efficiency, but only if sequence lengths are controlled. The 32k context window is the main cost driver. In the first week I would cap context at 8k for the default path, enable continuous batching with a latency-aware scheduler, and add admission control with priority for interactive traffic. Then I would re-run the 3x test with the production request mix, not uniform short prompts. Launch requires p99 within 800 ms at 3x, queue depth stable, timeout rate under 1%, and a tested degradation path that routes overflow to a smaller model. Cost per successful request should be reported alongside latency.",
-      "rubric": ["Names saturation as the cause, not just 'high utilisation'", "Connects context length and batching to cost", "Proposes admission control or prioritisation", "Defines launch criteria with numbers", "Mentions the request mix in load testing"]
+      "rubric": [
+        "Names saturation as the cause, not just 'high utilisation'",
+        "Connects context length and batching to cost",
+        "Proposes admission control or prioritisation",
+        "Defines launch criteria with numbers",
+        "Mentions the request mix in load testing"
+      ]
     },
     {
       "id": "launch-or-delay",
@@ -40,7 +270,13 @@
       "brief": "A new ranking model improves task success by 2.1 points (from 71.4% to 73.5%, CI ±1.2). Cost per successful request rises from $0.004 to $0.012. Traffic is 200,000 requests a month. The commercial window closes in three weeks; a delay of two weeks would allow a 40% cost reduction through caching, but the window would be missed. The CTO wants a recommendation, not a summary.",
       "task": "Write the recommendation section of a CTO memo: the decision, the evidence, the economics, the risks, and the conditions under which you would change your mind. 200–250 words.",
       "model": "Recommendation: launch in three weeks, limited to the top 30% of traffic by value, and continue the caching work for the general rollout. The quality gain is real but modest: +2.1 points with a ±1.2 interval means the lower bound is +0.9, so the benefit is likely positive but not large. Unit cost triples, from $0.004 to $0.012, which at 200,000 requests is an additional $1,600 a month — acceptable only where the decision value is high. Restricting to the top value tier keeps the cost increase near $480 while capturing most of the benefit. Risks: the interval may not hold on production traffic, and caching may recover less than 40%. Conditions that would change the recommendation: if the online A/B shows a gain below 1 point, or cost per successful request exceeds $0.015 after two weeks, roll back to the previous model and ship only the caching improvement.",
-      "rubric": ["States a clear recommendation, not a summary", "Uses the confidence interval, not just the point estimate", "Computes or reasons about unit economics", "Names risks concretely", "States falsification conditions"]
+      "rubric": [
+        "States a clear recommendation, not a summary",
+        "Uses the confidence interval, not just the point estimate",
+        "Computes or reasons about unit economics",
+        "Names risks concretely",
+        "States falsification conditions"
+      ]
     }
   ],
   "speaking": [
@@ -48,19 +284,37 @@
       "id": "explain-tradeoff",
       "seconds": 90,
       "prompt": "Explain to a product manager why a 2-point quality gain may not justify tripling cost per request. Give one condition under which it would.",
-      "criteria": ["States the trade-off explicitly", "Uses at least one number", "Names a decision-relevant condition", "Avoids filler and hedging chains", "Speaks for 60–90 seconds without notes"]
+      "criteria": [
+        "States the trade-off explicitly",
+        "Uses at least one number",
+        "Names a decision-relevant condition",
+        "Avoids filler and hedging chains",
+        "Speaks for 60–90 seconds without notes"
+      ]
     },
     {
       "id": "incident-brief",
       "seconds": 90,
       "prompt": "Give a 60-second incident brief: what happened, what you did first, what you know and what you do not.",
-      "criteria": ["Separates impact from cause", "Describes the first mitigation", "Distinguishes known from unknown", "Gives a next update time", "Uses past simple for actions and present perfect for state"]
+      "criteria": [
+        "Separates impact from cause",
+        "Describes the first mitigation",
+        "Distinguishes known from unknown",
+        "Gives a next update time",
+        "Uses past simple for actions and present perfect for state"
+      ]
     },
     {
       "id": "architecture-choice",
       "seconds": 120,
       "prompt": "Argue for a workflow rather than an agent for a document-extraction pipeline. Acknowledge one case where an agent would be justified.",
-      "criteria": ["Makes a clear claim", "Gives two supporting reasons", "Concedes a genuine exception", "Uses precise architecture vocabulary", "Finishes within 120 seconds"]
+      "criteria": [
+        "Makes a clear claim",
+        "Gives two supporting reasons",
+        "Concedes a genuine exception",
+        "Uses precise architecture vocabulary",
+        "Finishes within 120 seconds"
+      ]
     }
   ]
 }

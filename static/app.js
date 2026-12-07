@@ -264,6 +264,19 @@
   const listenCards = document.querySelectorAll(".listen-card");
   if (!listenCards.length) return;
 
+  /* shuffle answer positions so the correct one is not always in the same slot */
+  listenCards.forEach((card) => {
+    card.querySelectorAll(".listen-q").forEach((q) => {
+      const labels = Array.from(q.querySelectorAll("label.opt"));
+      for (let i = labels.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [labels[i], labels[j]] = [labels[j], labels[i]];
+      }
+      const fb = q.querySelector('.fb');
+      labels.forEach((label) => q.insertBefore(label, fb));
+    });
+  });
+
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   let voices = [];
 
