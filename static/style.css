@@ -401,3 +401,5 @@ section[id] { scroll-margin-top: 84px; }
 .fc-edit-toggle { border: 1px dashed var(--line); background: transparent; color: var(--muted);
   border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
 .fc-edit-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+.listen-audio { width: 100%; max-width: 320px; height: 38px; }

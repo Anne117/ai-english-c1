@@ -317,6 +317,17 @@
     const id = card.dataset.listening;
     const play = card.querySelector(".play");
     const rate = card.querySelector(".rate");
+    const audioEl = card.querySelector(".listen-audio");
+    if (audioEl) {
+      audioEl.addEventListener("error", () => {
+        play.hidden = false;
+        rate.hidden = false;
+        card.querySelectorAll(".fallback-only").forEach((el) => { el.hidden = false; });
+        const voiceSel = card.querySelector(".voice");
+        if (voiceSel && voiceSel.options.length < 2) voiceSel.hidden = true;
+      });
+      audioEl.addEventListener("loadedmetadata", () => { play.hidden = true; });
+    }
     const wrap = card.querySelector(".transcript-wrap");
     const scoreEl = card.querySelector("[data-lscore]");
 
